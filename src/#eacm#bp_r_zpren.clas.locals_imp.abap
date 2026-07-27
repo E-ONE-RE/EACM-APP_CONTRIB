@@ -14,11 +14,6 @@ CLASS LHC_/EACM/R_ZPREN DEFINITION INHERITING FROM CL_ABAP_BEHAVIOR_HANDLER.
       FOR MODIFY
       IMPORTING keys FOR ACTION /eacm/rZpren~calculateEnasarco.
 *      RESULT result.
-
-*    METHODS GenerateEnasarcoOnline
-*      FOR MODIFY
-*      IMPORTING keys FOR ACTION /eacm/rZpren~GenerateEnasarcoOnline.
-
 ENDCLASS.
 
 CLASS LHC_/EACM/R_ZPREN IMPLEMENTATION.
@@ -99,6 +94,9 @@ CLASS LHC_/EACM/R_ZPREN IMPLEMENTATION.
               ls_post_update-Gjahr = <ls_post_result>-gjahr.
               ls_post_update-Lifnr = <ls_post_result>-lifnr.
               ls_post_update-Zcdaz = <ls_post_result>-zcdaz.
+              SELECT single name1 from /eacm/zpraa
+              WHERE zcdaz = @ls_post_update-Zcdaz
+              into @ls_post_update-name1.
 
               IF <ls_post_result>-period_id IS NOT INITIAL.
                 lv_zecon_field = |Zecon{ <ls_post_result>-period_id }|.
@@ -332,6 +330,8 @@ LOOP AT lt_all_zpren INTO DATA(ls_zpren).
   ls_update-Gjahr = ls_zpren-gjahr.
   ls_update-Lifnr = ls_zpren-lifnr.
   ls_update-Zcdaz = ls_zpren-zcdaz.
+  ls_update-Name1 = ls_zpren-name1.
+  ls_update-%control-Name1 = if_abap_behv=>mk-on.
 
   ls_update-Zwaer = ls_zpren-zwaer.
   ls_update-%control-Zwaer = if_abap_behv=>mk-on.
@@ -636,7 +636,7 @@ endif.
       %msg = new_message(
                id       = '/EACM/MSG_CONTRIB'
                number   = '008'
-               severity = if_abap_behv_message=>severity-error )
+               severity = if_abap_behv_message=>severity-success )
     ) TO reported-/eacm/rzpren.
 
 

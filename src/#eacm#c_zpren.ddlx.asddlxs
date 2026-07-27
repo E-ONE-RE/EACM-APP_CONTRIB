@@ -173,11 +173,14 @@ annotate view /EACM/C_ZPREN with
   Lifnr;
 
   @UI.identification: [ { position: 40 } ]
-  @UI.lineItem:       [ { position: 40 } ]
-  @UI.selectionField: [ { position: 40 } ]
+   @UI.selectionField: [ { position: 40 } ]
   @Consumption.valueHelpDefinition: [{
     entity: {name: '/EACM/I_ZPRAA', element: 'Zcdaz' }}]
   Zcdaz;
+  
+   @UI.identification: [ { position: 50 } ]
+  @UI.lineItem:       [ { position: 50 } ]
+  Name1;
 
   @UI.identification: [ { position: 1240 } ]
   @UI.lineItem:       [ { position: 1240 } ]

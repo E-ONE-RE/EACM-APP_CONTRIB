@@ -55,6 +55,7 @@ authorization master( global )
     Gjahr = GJAHR;
     Lifnr = LIFNR;
     Zcdaz = ZCDAZ;
+    Name1 = NAME1;
     Zwaer = ZWAER;
     Zemat01 = ZEMAT_01;
     Zemat02 = ZEMAT_02;

@@ -9,6 +9,7 @@ as projection on /EACM/R_ZPREN
     key Gjahr,
     key Lifnr,
     key Zcdaz,
+    Name1 ,
     Zwaer,
   @Semantics.amount.currencyCode: 'Zwaer'
     Zemat01,

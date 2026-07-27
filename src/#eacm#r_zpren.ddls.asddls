@@ -8,6 +8,7 @@ define root view entity /EACM/R_ZPREN
   key gjahr as Gjahr,
   key lifnr as Lifnr,
   key zcdaz as Zcdaz,
+  name1     as Name1,
   @Consumption.valueHelpDefinition: [ {
     entity.name: 'I_CurrencyStdVH', 
     entity.element: 'Currency', 
