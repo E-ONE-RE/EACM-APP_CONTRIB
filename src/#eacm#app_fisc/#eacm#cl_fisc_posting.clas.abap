@@ -20,6 +20,7 @@ CLASS /eacm/cl_fisc_posting DEFINITION
         accounting_document_type TYPE blart,
         assignment_rule          TYPE /eacm/zpr43-zfratt,
         assignment_reference     TYPE dzuonr,
+        external_reference       TYPE xblnr,
         defer_status_update      TYPE abap_bool,
         agent_range              TYPE tt_agent_range,
         payment_type_range       TYPE tt_payment_type_range,
@@ -46,6 +47,26 @@ CLASS /eacm/cl_fisc_posting DEFINITION
       IMPORTING is_selection TYPE ty_selection
       RETURNING VALUE(rt_result) TYPE tt_result.
 
+    METHODS enqueue_status_requests
+      IMPORTING is_selection TYPE ty_selection
+      RETURNING VALUE(rv_count) TYPE i
+      RAISING /eacm/cx_eacm_posting.
+
+    METHODS count_status_requests
+      IMPORTING is_selection TYPE ty_selection
+      RETURNING VALUE(rv_count) TYPE i
+      RAISING /eacm/cx_eacm_posting.
+
+    METHODS update_status_schedule_message
+      IMPORTING
+        is_selection TYPE ty_selection
+        iv_message   TYPE string
+        iv_status    TYPE /eacm/job_fisc-status OPTIONAL.
+
+    METHODS process_status
+      IMPORTING is_status TYPE /eacm/job_fisc
+      RETURNING VALUE(rt_result) TYPE tt_result.
+
   PRIVATE SECTION.
     TYPES:
       BEGIN OF ty_config,
@@ -66,6 +87,12 @@ CLASS /eacm/cl_fisc_posting DEFINITION
         cost_account    TYPE hkont,
         transaction_type TYPE rmvct,
       END OF ty_accounts,
+
+      BEGIN OF ty_existing_document,
+        exists              TYPE abap_bool,
+        accounting_document TYPE belnr_d,
+        fiscal_year         TYPE gjahr,
+      END OF ty_existing_document,
 
       BEGIN OF ty_assignment,
         cost_center   TYPE kostl,
@@ -157,6 +184,45 @@ CLASS /eacm/cl_fisc_posting DEFINITION
     METHODS mark_as_posted
       IMPORTING is_to_post TYPE ty_fisc_to_post.
 
+    METHODS build_external_reference
+      IMPORTING is_to_post TYPE ty_fisc_to_post
+      RETURNING VALUE(rv_xblnr) TYPE xblnr.
+
+    METHODS build_status_from_to_post
+      IMPORTING
+        is_selection TYPE ty_selection
+        is_to_post   TYPE ty_fisc_to_post
+      RETURNING VALUE(rs_status) TYPE /eacm/job_fisc.
+
+    METHODS mark_status_in_process
+      IMPORTING is_status TYPE /eacm/job_fisc.
+
+    METHODS mark_status_accounted
+      IMPORTING
+        is_status              TYPE /eacm/job_fisc
+        iv_message             TYPE string
+        iv_accounting_document TYPE belnr_d OPTIONAL
+        iv_fiscal_year         TYPE gjahr OPTIONAL.
+
+    METHODS mark_status_error
+      IMPORTING
+        is_status  TYPE /eacm/job_fisc
+        iv_message TYPE string.
+
+    METHODS mark_fisc_row_posted
+      IMPORTING is_status TYPE /eacm/job_fisc.
+
+    METHODS recover_in_process_status
+      IMPORTING is_status TYPE /eacm/job_fisc
+      RETURNING VALUE(rv_recovered) TYPE abap_bool.
+
+    METHODS read_existing_document
+      IMPORTING
+        iv_bukrs TYPE bukrs
+        iv_gjahr TYPE gjahr
+        iv_xblnr TYPE xblnr
+      RETURNING VALUE(rs_document) TYPE ty_existing_document.
+
     METHODS append_message
       IMPORTING
         iv_type TYPE symsgty
@@ -227,6 +293,316 @@ CLASS /eacm/cl_fisc_posting IMPLEMENTATION.
     ENDLOOP.
   ENDMETHOD.
 
+  METHOD enqueue_status_requests.
+    DATA lt_result TYPE tt_result.
+    DATA ls_error TYPE ty_result.
+    DATA lv_error_text TYPE string.
+    DATA lv_now TYPE /eacm/job_fisc-changed_at.
+
+    IF is_selection-test_run = abap_true.
+      RETURN.
+    ENDIF.
+
+    IF validate(
+         EXPORTING is_selection = is_selection
+         CHANGING  ct_result    = lt_result ) = abap_false.
+      READ TABLE lt_result INTO ls_error WITH KEY type = 'E'.
+      lv_error_text = COND #( WHEN ls_error-message_text IS INITIAL
+                              THEN 'Selezione FISC non valida.'
+                              ELSE ls_error-message_text ).
+      RAISE EXCEPTION TYPE /eacm/cx_eacm_posting
+        EXPORTING iv_text = lv_error_text.
+    ENDIF.
+
+    DATA(ls_config) = load_config(
+      EXPORTING is_selection = is_selection
+      CHANGING  ct_result    = lt_result ).
+    IF ls_config-company_code IS INITIAL.
+      READ TABLE lt_result INTO ls_error WITH KEY type = 'E'.
+      lv_error_text = COND #( WHEN ls_error-message_text IS INITIAL
+                              THEN 'Configurazione FISC non valida.'
+                              ELSE ls_error-message_text ).
+      RAISE EXCEPTION TYPE /eacm/cx_eacm_posting
+        EXPORTING iv_text = lv_error_text.
+    ENDIF.
+
+    DATA(lt_to_post) = collect_to_post(
+      EXPORTING
+        is_selection = is_selection
+        is_config    = ls_config
+      CHANGING
+        ct_result    = lt_result ).
+
+    IF line_exists( lt_result[ type = 'E' ] ).
+      READ TABLE lt_result INTO ls_error WITH KEY type = 'E'.
+      lv_error_text = COND #( WHEN ls_error-message_text IS INITIAL
+                              THEN 'Errore durante preparazione richieste FISC.'
+                              ELSE ls_error-message_text ).
+      RAISE EXCEPTION TYPE /eacm/cx_eacm_posting
+        EXPORTING iv_text = lv_error_text.
+    ENDIF.
+
+    GET TIME STAMP FIELD lv_now.
+
+    LOOP AT lt_to_post INTO DATA(ls_to_post).
+      DATA(ls_status) = build_status_from_to_post(
+        is_selection = is_selection
+        is_to_post   = ls_to_post ).
+
+      SELECT SINGLE status
+        FROM /eacm/job_fisc
+        WHERE bukrs     = @ls_status-bukrs
+          AND vkorg     = @ls_status-vkorg
+          AND gjahr     = @ls_status-gjahr
+          AND zcdaz     = @ls_status-zcdaz
+          AND period_no = @ls_status-period_no
+        INTO @DATA(lv_status).
+
+      IF sy-subrc = 0.
+        IF lv_status = 'C' OR lv_status = 'W'.
+          CONTINUE.
+        ENDIF.
+
+        UPDATE /eacm/job_fisc
+          SET status       = 'I',
+              bldat        = @ls_status-bldat,
+              budat        = @ls_status-budat,
+              blart        = @ls_status-blart,
+              lifnr        = @ls_status-lifnr,
+              periodicity  = @ls_status-periodicity,
+              is_final     = @ls_status-is_final,
+              amount       = @ls_status-amount,
+              waers        = @ls_status-waers,
+              xblnr        = @ls_status-xblnr,
+              xblnr_gjahr  = @ls_status-xblnr_gjahr,
+              belnr        = '',
+              belnr_gjahr  = '',
+              changed_by   = @sy-uname,
+              changed_at   = @lv_now,
+              last_message = 'Richiesta FISC pronta per contabilizzazione'
+          WHERE bukrs     = @ls_status-bukrs
+            AND vkorg     = @ls_status-vkorg
+            AND gjahr     = @ls_status-gjahr
+            AND zcdaz     = @ls_status-zcdaz
+            AND period_no = @ls_status-period_no.
+      ELSE.
+        ls_status-status = 'I'.
+        ls_status-created_by = sy-uname.
+        ls_status-created_at = lv_now.
+        ls_status-changed_by = sy-uname.
+        ls_status-changed_at = lv_now.
+        ls_status-last_message = 'Richiesta FISC pronta per contabilizzazione'.
+
+        INSERT /eacm/job_fisc FROM @ls_status.
+      ENDIF.
+
+      rv_count += 1.
+    ENDLOOP.
+  ENDMETHOD.
+
+
+  METHOD count_status_requests.
+    DATA lt_result TYPE tt_result.
+    DATA ls_error TYPE ty_result.
+    DATA lv_error_text TYPE string.
+
+    IF is_selection-test_run = abap_true.
+      RETURN.
+    ENDIF.
+
+    IF validate(
+         EXPORTING is_selection = is_selection
+         CHANGING  ct_result    = lt_result ) = abap_false.
+      READ TABLE lt_result INTO ls_error WITH KEY type = 'E'.
+      lv_error_text = COND #( WHEN ls_error-message_text IS INITIAL
+                              THEN 'Selezione FISC non valida.'
+                              ELSE ls_error-message_text ).
+      RAISE EXCEPTION TYPE /eacm/cx_eacm_posting
+        EXPORTING iv_text = lv_error_text.
+    ENDIF.
+
+    DATA(ls_config) = load_config(
+      EXPORTING is_selection = is_selection
+      CHANGING  ct_result    = lt_result ).
+    IF ls_config-company_code IS INITIAL.
+      READ TABLE lt_result INTO ls_error WITH KEY type = 'E'.
+      lv_error_text = COND #( WHEN ls_error-message_text IS INITIAL
+                              THEN 'Configurazione FISC non valida.'
+                              ELSE ls_error-message_text ).
+      RAISE EXCEPTION TYPE /eacm/cx_eacm_posting
+        EXPORTING iv_text = lv_error_text.
+    ENDIF.
+
+    DATA(lt_to_post) = collect_to_post(
+      EXPORTING
+        is_selection = is_selection
+        is_config    = ls_config
+      CHANGING
+        ct_result    = lt_result ).
+
+    IF line_exists( lt_result[ type = 'E' ] ).
+      READ TABLE lt_result INTO ls_error WITH KEY type = 'E'.
+      lv_error_text = COND #( WHEN ls_error-message_text IS INITIAL
+                              THEN 'Errore durante preparazione richieste FISC.'
+                              ELSE ls_error-message_text ).
+      RAISE EXCEPTION TYPE /eacm/cx_eacm_posting
+        EXPORTING iv_text = lv_error_text.
+    ENDIF.
+
+    LOOP AT lt_to_post INTO DATA(ls_to_post).
+      DATA(ls_status) = build_status_from_to_post(
+        is_selection = is_selection
+        is_to_post   = ls_to_post ).
+
+      SELECT SINGLE status
+        FROM /eacm/job_fisc
+        WHERE bukrs     = @ls_status-bukrs
+          AND vkorg     = @ls_status-vkorg
+          AND gjahr     = @ls_status-gjahr
+          AND zcdaz     = @ls_status-zcdaz
+          AND period_no = @ls_status-period_no
+        INTO @DATA(lv_status).
+
+      IF sy-subrc = 0 AND ( lv_status = 'C' OR lv_status = 'W' ).
+        CONTINUE.
+      ENDIF.
+
+      rv_count += 1.
+    ENDLOOP.
+  ENDMETHOD.
+
+
+  METHOD update_status_schedule_message.
+    DATA lv_now TYPE /eacm/job_fisc-changed_at.
+    DATA lv_has_agent_range TYPE abap_bool.
+    DATA lv_has_sales_org_range TYPE abap_bool.
+
+    lv_has_agent_range = xsdbool( is_selection-agent_range IS NOT INITIAL ).
+    lv_has_sales_org_range = xsdbool( is_selection-sales_org_range IS NOT INITIAL ).
+    GET TIME STAMP FIELD lv_now.
+
+    IF iv_status IS INITIAL.
+      UPDATE /eacm/job_fisc
+        SET changed_by   = @sy-uname,
+            changed_at   = @lv_now,
+            last_message = @iv_message
+        WHERE bukrs = @is_selection-company_code
+          AND gjahr = @is_selection-fiscal_year
+          AND ( @lv_has_agent_range = @abap_false OR zcdaz IN @is_selection-agent_range )
+          AND ( @lv_has_sales_org_range = @abap_false OR vkorg IN @is_selection-sales_org_range )
+          AND status <> 'C'.
+    ELSE.
+      UPDATE /eacm/job_fisc
+        SET status       = @iv_status,
+            changed_by   = @sy-uname,
+            changed_at   = @lv_now,
+            last_message = @iv_message
+        WHERE bukrs = @is_selection-company_code
+          AND gjahr = @is_selection-fiscal_year
+          AND ( @lv_has_agent_range = @abap_false OR zcdaz IN @is_selection-agent_range )
+          AND ( @lv_has_sales_org_range = @abap_false OR vkorg IN @is_selection-sales_org_range )
+          AND status <> 'C'.
+    ENDIF.
+  ENDMETHOD.
+
+
+  METHOD process_status.
+    DATA lv_message TYPE string.
+
+    IF is_status-status = 'C'.
+      append_message(
+        EXPORTING
+          iv_type = 'S'
+          iv_text = 'Richiesta FISC gia contabilizzata.'
+          iv_agent = is_status-zcdaz
+        CHANGING
+          ct_result = rt_result ).
+      RETURN.
+    ENDIF.
+
+    IF is_status-status = 'W'
+       AND recover_in_process_status( is_status ) = abap_true.
+      append_message(
+        EXPORTING
+          iv_type = 'S'
+          iv_text = 'Documento contabile FISC gia esistente: stato recuperato senza nuova contabilizzazione.'
+          iv_agent = is_status-zcdaz
+        CHANGING
+          ct_result = rt_result ).
+      RETURN.
+    ENDIF.
+
+    IF is_status-test_run = abap_true.
+      mark_status_error(
+        is_status  = is_status
+        iv_message = 'Richiesta FISC in test non processabile da Application Job.' ).
+      RETURN.
+    ENDIF.
+
+    mark_status_in_process( is_status ).
+    COMMIT WORK AND WAIT.
+
+    DATA(ls_selection) = VALUE ty_selection(
+      company_code             = is_status-bukrs
+      fiscal_year              = is_status-gjahr
+      document_date            = is_status-bldat
+      posting_date             = is_status-budat
+      accounting_document_type = is_status-blart
+      external_reference       = is_status-xblnr
+      defer_status_update      = abap_false ).
+
+    APPEND VALUE #(
+      sign   = 'I'
+      option = 'EQ'
+      low    = is_status-zcdaz ) TO ls_selection-agent_range.
+
+    APPEND VALUE #(
+      sign   = 'I'
+      option = 'EQ'
+      low    = is_status-vkorg ) TO ls_selection-sales_org_range.
+
+    rt_result = run( ls_selection ).
+
+    IF line_exists( rt_result[ type = 'E' ] )
+       OR line_exists( rt_result[ type = 'A' ] )
+       OR line_exists( rt_result[ type = 'X' ] ).
+      READ TABLE rt_result INTO DATA(ls_error) WITH KEY type = 'E'.
+      IF sy-subrc <> 0.
+        READ TABLE rt_result INTO ls_error INDEX 1.
+      ENDIF.
+
+      lv_message = COND #( WHEN ls_error-message_text IS INITIAL
+                           THEN 'Contabilizzazione FISC terminata con errori.'
+                           ELSE ls_error-message_text ).
+      mark_status_error(
+        is_status  = is_status
+        iv_message = lv_message ).
+      COMMIT WORK AND WAIT.
+      RETURN.
+    ENDIF.
+
+    READ TABLE rt_result INTO DATA(ls_success) WITH KEY success = abap_true.
+    IF sy-subrc = 0.
+      mark_status_accounted(
+        is_status              = is_status
+        iv_message             = ls_success-message_text
+        iv_accounting_document = ls_success-accounting_document
+        iv_fiscal_year         = ls_success-fiscal_year ).
+    ELSE.
+      READ TABLE rt_result INTO DATA(ls_first_message) INDEX 1.
+      lv_message = COND #( WHEN ls_first_message-message_text IS INITIAL
+                           THEN 'Nessun record FISC contabilizzato dal job.'
+                           ELSE ls_first_message-message_text ).
+      mark_status_error(
+        is_status  = is_status
+        iv_message = lv_message ).
+    ENDIF.
+
+    /eacm/cl_api_log=>flush( ).
+    COMMIT WORK AND WAIT.
+  ENDMETHOD.
+
+
   METHOD validate.
     rv_valid = abap_true.
 
@@ -246,16 +622,6 @@ CLASS /eacm/cl_fisc_posting IMPLEMENTATION.
         CHANGING  ct_result = ct_result ).
     ENDIF.
 
-    IF is_selection-assignment_rule IS INITIAL
-       AND is_selection-assignment_reference IS INITIAL.
-      rv_valid = abap_false.
-      append_message(
-        EXPORTING
-          iv_type = 'E'
-          iv_text = 'Indicare una regola di attribuzione o un riferimento attribuzione.'
-        CHANGING
-          ct_result = ct_result ).
-    ENDIF.
   ENDMETHOD.
 
   METHOD load_config.
@@ -557,7 +923,10 @@ CLASS /eacm/cl_fisc_posting IMPLEMENTATION.
     ls_request-document_date = lv_document_date.
     ls_request-posting_date = lv_posting_date.
     ls_request-accounting_document_type = lv_blart.
-    ls_request-original_reference_document = |{ is_to_post-fisc-zcdaz }_FISC|.
+    ls_request-original_reference_document = COND #(
+      WHEN is_selection-external_reference IS INITIAL
+      THEN |{ is_to_post-fisc-zcdaz }_FISC|
+      ELSE is_selection-external_reference ).
     ls_request-document_header_text = 'Contabilizzazione FISC'.
     ls_request-created_by_user = cl_abap_context_info=>get_user_technical_name( ).
 
@@ -617,7 +986,9 @@ CLASS /eacm/cl_fisc_posting IMPLEMENTATION.
                                     THEN |Contabilizzazione FISC creata per agente { is_to_post-fisc-zcdaz }.|
                                     ELSE ls_response-message_text )
       accounting_document = ls_response-accounting_document
-      fiscal_year         = is_to_post-fisc-gjahr
+      fiscal_year         = COND #( WHEN ls_response-fiscal_year IS INITIAL
+                                    THEN is_to_post-fisc-gjahr
+                                    ELSE ls_response-fiscal_year )
       company_code        = is_to_post-fisc-bukrs
       vkorg               = is_to_post-fisc-vkorg
       agent               = is_to_post-fisc-zcdaz
@@ -647,6 +1018,189 @@ CLASS /eacm/cl_fisc_posting IMPLEMENTATION.
     MODIFY /eacm/zprfisc FROM @ls_fisc.
   ENDMETHOD.
 
+  METHOD build_external_reference.
+    DATA lv_period TYPE n LENGTH 2.
+
+    lv_period = is_to_post-period_index.
+    rv_xblnr = |{ lv_period }{ is_to_post-fisc-vkorg }{ is_to_post-fisc-zcdaz }|.
+  ENDMETHOD.
+
+
+  METHOD build_status_from_to_post.
+    DATA(lv_document_date) = COND bldat(
+      WHEN is_selection-document_date IS INITIAL
+      THEN cl_abap_context_info=>get_system_date( )
+      ELSE is_selection-document_date ).
+
+    DATA(lv_posting_date) = COND budat(
+      WHEN is_selection-posting_date IS INITIAL
+      THEN cl_abap_context_info=>get_system_date( )
+      ELSE is_selection-posting_date ).
+
+    DATA lv_period TYPE n LENGTH 2.
+    lv_period = is_to_post-period_index.
+
+    rs_status-bukrs = is_to_post-fisc-bukrs.
+    rs_status-vkorg = is_to_post-fisc-vkorg.
+    rs_status-gjahr = is_to_post-fisc-gjahr.
+    rs_status-zcdaz = is_to_post-fisc-zcdaz.
+    rs_status-period_no = lv_period.
+    rs_status-status = 'I'.
+    rs_status-bldat = lv_document_date.
+    rs_status-budat = lv_posting_date.
+    rs_status-blart = is_selection-accounting_document_type.
+    rs_status-lifnr = is_to_post-agent-supplier.
+    SELECT SINGLE zgfisc
+      FROM /eacm/zpr01
+      WHERE bukrs = @is_to_post-fisc-bukrs
+      INTO @rs_status-periodicity.
+    rs_status-is_final = is_to_post-is_final_period.
+    rs_status-test_run = is_selection-test_run.
+    rs_status-amount = is_to_post-amount.
+    rs_status-waers = is_to_post-fisc-waerk.
+    rs_status-xblnr = build_external_reference( is_to_post ).
+    rs_status-xblnr_gjahr = is_to_post-fisc-gjahr.
+  ENDMETHOD.
+
+
+  METHOD mark_status_in_process.
+    DATA lv_now TYPE /eacm/job_fisc-changed_at.
+    GET TIME STAMP FIELD lv_now.
+
+    UPDATE /eacm/job_fisc
+      SET status       = 'W',
+          changed_by   = @sy-uname,
+          changed_at   = @lv_now,
+          last_message = 'Contabilizzazione FISC in elaborazione'
+      WHERE bukrs     = @is_status-bukrs
+        AND vkorg     = @is_status-vkorg
+        AND gjahr     = @is_status-gjahr
+        AND zcdaz     = @is_status-zcdaz
+        AND period_no = @is_status-period_no.
+  ENDMETHOD.
+
+
+  METHOD mark_status_accounted.
+    DATA lv_now TYPE /eacm/job_fisc-changed_at.
+    GET TIME STAMP FIELD lv_now.
+
+    mark_fisc_row_posted( is_status ).
+
+    UPDATE /eacm/job_fisc
+      SET status       = 'C',
+          belnr        = @iv_accounting_document,
+          belnr_gjahr  = @iv_fiscal_year,
+          changed_by   = @sy-uname,
+          changed_at   = @lv_now,
+          last_message = @iv_message
+      WHERE bukrs     = @is_status-bukrs
+        AND vkorg     = @is_status-vkorg
+        AND gjahr     = @is_status-gjahr
+        AND zcdaz     = @is_status-zcdaz
+        AND period_no = @is_status-period_no.
+  ENDMETHOD.
+
+
+  METHOD mark_status_error.
+    DATA lv_now TYPE /eacm/job_fisc-changed_at.
+    GET TIME STAMP FIELD lv_now.
+
+    UPDATE /eacm/job_fisc
+      SET status       = 'E',
+          changed_by   = @sy-uname,
+          changed_at   = @lv_now,
+          last_message = @iv_message
+      WHERE bukrs     = @is_status-bukrs
+        AND vkorg     = @is_status-vkorg
+        AND gjahr     = @is_status-gjahr
+        AND zcdaz     = @is_status-zcdaz
+        AND period_no = @is_status-period_no.
+  ENDMETHOD.
+
+
+  METHOD mark_fisc_row_posted.
+    SELECT SINGLE *
+      FROM /eacm/zprfisc
+      WHERE bukrs = @is_status-bukrs
+        AND vkorg = @is_status-vkorg
+        AND gjahr = @is_status-gjahr
+        AND zcdaz = @is_status-zcdaz
+      INTO @DATA(ls_fisc).
+
+    IF sy-subrc <> 0.
+      RETURN.
+    ENDIF.
+
+    IF is_status-period_no = '00'.
+      ls_fisc-ztprc = /eacm/if_fisc_types=>gc_status_historized.
+    ELSE.
+      FIELD-SYMBOLS <status> TYPE any.
+      DATA(lv_idx_text) = CONV string( CONV i( is_status-period_no ) ).
+      ASSIGN COMPONENT |ZTPRC_{ lv_idx_text }| OF STRUCTURE ls_fisc TO <status>.
+      IF <status> IS ASSIGNED.
+        <status> = /eacm/if_fisc_types=>gc_status_historized.
+      ENDIF.
+
+      IF is_status-is_final = abap_true.
+        ls_fisc-ztprc = /eacm/if_fisc_types=>gc_status_historized.
+      ENDIF.
+    ENDIF.
+
+    MODIFY /eacm/zprfisc FROM @ls_fisc.
+  ENDMETHOD.
+
+
+  METHOD recover_in_process_status.
+    IF is_status-xblnr IS INITIAL.
+      RETURN.
+    ENDIF.
+
+    DATA(ls_existing_document) = read_existing_document(
+      iv_bukrs = is_status-bukrs
+      iv_gjahr = is_status-xblnr_gjahr
+      iv_xblnr = is_status-xblnr ).
+
+    IF ls_existing_document-exists = abap_true.
+      mark_status_accounted(
+        is_status              = is_status
+        iv_message             = 'Documento contabile gia esistente: stato recuperato senza nuova contabilizzazione'
+        iv_accounting_document = ls_existing_document-accounting_document
+        iv_fiscal_year         = ls_existing_document-fiscal_year ).
+
+      /eacm/cl_api_log=>flush( ).
+      COMMIT WORK AND WAIT.
+
+      rv_recovered = abap_true.
+    ENDIF.
+  ENDMETHOD.
+
+
+  METHOD read_existing_document.
+    DATA lv_sender_fiscal_year TYPE string.
+
+    lv_sender_fiscal_year = |{ iv_gjahr }|.
+
+    TRY.
+        DATA(lo_reader) = NEW /eacm/cl_api_acct_doc_read(
+          i_servide_id = /eacm/cl_api_acct_doc_read=>mapp_service_id ).
+
+        DATA(ls_map) = lo_reader->read_document_map(
+          iv_sender_logical_system      = ''
+          iv_sender_company_code        = iv_bukrs
+          iv_sender_accounting_document = iv_xblnr
+          iv_sender_fiscal_year         = lv_sender_fiscal_year ).
+
+        rs_document = VALUE #(
+          exists              = xsdbool( ls_map-AccountingDocument IS NOT INITIAL )
+          accounting_document = ls_map-AccountingDocument
+          fiscal_year         = ls_map-FiscalYear ).
+
+      CATCH /eacm/cx_api_error cx_sy_itab_line_not_found.
+        CLEAR rs_document.
+    ENDTRY.
+  ENDMETHOD.
+
+
   METHOD append_message.
     APPEND VALUE #(
       type = iv_type
@@ -655,6 +1209,4 @@ CLASS /eacm/cl_fisc_posting IMPLEMENTATION.
   ENDMETHOD.
 
 ENDCLASS.
-
-
 

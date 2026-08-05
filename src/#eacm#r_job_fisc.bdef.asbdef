@@ -1,0 +1,72 @@
+managed implementation in class /EACM/BP_R_JOB_FISC unique;
+strict ( 2 );
+with draft;
+extensible;
+define behavior for /EACM/R_JOB_FISC alias /eacm/rJobFisc
+persistent table /EACM/JOB_FISC
+extensible
+draft table /EACM/JOB_FISC_D
+etag master ChangedAt
+lock master total etag ChangedAt
+authorization master( global )
+{
+  field ( mandatory : create )
+   Bukrs,
+   Vkorg,
+   Gjahr,
+   Zcdaz,
+   PeriodNo;
+
+  field ( readonly )
+   CreatedBy,
+   CreatedAt,
+   ChangedBy,
+   ChangedAt;
+
+  field ( readonly : update )
+   Bukrs,
+   Vkorg,
+   Gjahr,
+   Zcdaz,
+   PeriodNo;
+
+
+  create;
+  update;
+  delete;
+
+  draft action Activate optimized;
+  draft action Discard;
+  draft action Edit;
+  draft action Resume;
+  draft determine action Prepare;
+
+  mapping for /EACM/JOB_FISC corresponding extensible
+  {
+    Bukrs = BUKRS;
+    Vkorg = VKORG;
+    Gjahr = GJAHR;
+    Zcdaz = ZCDAZ;
+    PeriodNo = PERIOD_NO;
+    Status = STATUS;
+    Bldat = BLDAT;
+    Budat = BUDAT;
+    Blart = BLART;
+    Lifnr = LIFNR;
+    Periodicity = PERIODICITY;
+    IsFinal = IS_FINAL;
+    TestRun = TEST_RUN;
+    Amount = AMOUNT;
+    Waers = WAERS;
+    Xblnr = XBLNR;
+    XblnrGjahr = XBLNR_GJAHR;
+    Belnr = BELNR;
+    BelnrGjahr = BELNR_GJAHR;
+    CreatedBy = CREATED_BY;
+    CreatedAt = CREATED_AT;
+    ChangedBy = CHANGED_BY;
+    ChangedAt = CHANGED_AT;
+    LastMessage = LAST_MESSAGE;
+  }
+
+}

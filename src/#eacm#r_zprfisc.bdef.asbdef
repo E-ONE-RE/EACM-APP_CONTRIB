@@ -1,4 +1,4 @@
-managed implementation in class /EACM/BP_R_ZPRFISC unique;
+managed with additional save implementation in class /EACM/BP_R_ZPRFISC unique;
 strict ( 2 );
 with draft;
 extensible;

@@ -17,6 +17,11 @@ CLASS LHC_/EACM/R_ZPRFISC DEFINITION INHERITING FROM cl_abap_behavior_handler.
       RESULT result.
 ENDCLASS.
 
+CLASS lsc_/EACM/R_ZPRFISC DEFINITION INHERITING FROM cl_abap_behavior_saver.
+  PROTECTED SECTION.
+    METHODS save_modified REDEFINITION.
+ENDCLASS.
+
 CLASS LHC_/EACM/R_ZPRFISC IMPLEMENTATION.
   METHOD GET_GLOBAL_AUTHORIZATIONS.
   ENDMETHOD.
@@ -334,11 +339,10 @@ CLASS LHC_/EACM/R_ZPRFISC IMPLEMENTATION.
 
 
   METHOD PostFisc.
-    DATA(lo_posting) = NEW /eacm/cl_fisc_posting( ).
+    DATA lv_enqueued_total TYPE i.
+    DATA lv_schedule_job TYPE abap_bool.
 
-    FIELD-SYMBOLS:
-      <post_status>         TYPE any,
-      <post_status_control> TYPE any.
+    /eacm/cl_fisc_posting_request=>clear_pending( ).
 
     LOOP AT keys ASSIGNING FIELD-SYMBOL(<key>).
       DATA(ls_selection) = VALUE /eacm/cl_fisc_posting=>ty_selection(
@@ -361,189 +365,99 @@ CLASS LHC_/EACM/R_ZPRFISC IMPLEMENTATION.
           high   = <key>-%param-AgentTo ) TO ls_selection-agent_range.
       ENDIF.
 
-*      IF <key>-%param-PaymentTypeFrom IS NOT INITIAL
-*         OR <key>-%param-PaymentTypeTo IS NOT INITIAL.
-*        APPEND VALUE #(
-*          sign   = 'I'
-*          option = COND #( WHEN <key>-%param-PaymentTypeTo IS INITIAL THEN 'EQ' ELSE 'BT' )
-*          low    = <key>-%param-PaymentTypeFrom
-*          high   = <key>-%param-PaymentTypeTo ) TO ls_selection-payment_type_range.
-*      ENDIF.
-*
-*      IF <key>-%param-SalesOrgFrom IS NOT INITIAL
-*         OR <key>-%param-SalesOrgTo IS NOT INITIAL.
-*        APPEND VALUE #(
-*          sign   = 'I'
-*          option = COND #( WHEN <key>-%param-SalesOrgTo IS INITIAL THEN 'EQ' ELSE 'BT' )
-*          low    = <key>-%param-SalesOrgFrom
-*          high   = <key>-%param-SalesOrgTo ) TO ls_selection-sales_org_range.
-*      ENDIF.
-*
-*      IF <key>-%param-CommissionClassFrom IS NOT INITIAL
-*         OR <key>-%param-CommissionClassTo IS NOT INITIAL.
-*        APPEND VALUE #(
-*          sign   = 'I'
-*          option = COND #( WHEN <key>-%param-CommissionClassTo IS INITIAL THEN 'EQ' ELSE 'BT' )
-*          low    = <key>-%param-CommissionClassFrom
-*          high   = <key>-%param-CommissionClassTo ) TO ls_selection-commission_class_range.
-*      ENDIF.
-*
-*      IF <key>-%param-BillingDocumentFrom IS NOT INITIAL
-*         OR <key>-%param-BillingDocumentTo IS NOT INITIAL.
-*        APPEND VALUE #(
-*          sign   = 'I'
-*          option = COND #( WHEN <key>-%param-BillingDocumentTo IS INITIAL THEN 'EQ' ELSE 'BT' )
-*          low    = <key>-%param-BillingDocumentFrom
-*          high   = <key>-%param-BillingDocumentTo ) TO ls_selection-billing_document_range.
-*      ENDIF.
-
-      DATA lt_posting_result TYPE /eacm/cl_fisc_posting=>tt_result.
-
-      TRY.
-          lt_posting_result = lo_posting->run( ls_selection ).
-        CATCH cx_root INTO DATA(lx_posting).
+      IF ls_selection-test_run = abap_true.
+        DATA(lt_test_result) = NEW /eacm/cl_fisc_posting( )->run( ls_selection ).
+        LOOP AT lt_test_result INTO DATA(ls_test_message).
           APPEND VALUE #(
-            type         = 'E'
-            message_text = lx_posting->get_text( ) ) TO lt_posting_result.
-      ENDTRY.
-
-      DATA(lv_message_type) = COND symsgty(
-        WHEN line_exists( lt_posting_result[ type = 'E' ] )
-          OR line_exists( lt_posting_result[ type = 'A' ] )
-          OR line_exists( lt_posting_result[ type = 'X' ] ) THEN 'E'
-        WHEN line_exists( lt_posting_result[ type = 'W' ] ) THEN 'W'
-        ELSE 'S' ).
-      DATA(lv_post_error_count) = 0.
-      DATA(lv_post_warning_count) = 0.
-      DATA(lv_status_save_failed) = abap_false.
-      DATA(lv_status_save_message) = VALUE string( ).
-
-      LOOP AT lt_posting_result INTO DATA(ls_posting_message).
-        CASE ls_posting_message-type.
-          WHEN 'E' OR 'A' OR 'X'.
-            lv_post_error_count += 1.
-          WHEN 'W'.
-            lv_post_warning_count += 1.
-        ENDCASE.
+            %cid = <key>-%cid
+            %msg = new_message_with_text(
+              severity = SWITCH #( ls_test_message-type
+                WHEN 'E' THEN if_abap_behv_message=>severity-error
+                WHEN 'A' THEN if_abap_behv_message=>severity-error
+                WHEN 'X' THEN if_abap_behv_message=>severity-error
+                WHEN 'W' THEN if_abap_behv_message=>severity-warning
+                WHEN 'S' THEN if_abap_behv_message=>severity-success
+                ELSE if_abap_behv_message=>severity-information )
+              text     = ls_test_message-message_text ) ) TO reported-/eacm/rzprfisc.
+        ENDLOOP.
 
         APPEND VALUE #(
           %cid = <key>-%cid
-          %msg = new_message_with_text(
-            severity = SWITCH #( ls_posting_message-type
-              WHEN 'E' THEN if_abap_behv_message=>severity-error
-              WHEN 'A' THEN if_abap_behv_message=>severity-error
-              WHEN 'X' THEN if_abap_behv_message=>severity-error
-              WHEN 'W' THEN if_abap_behv_message=>severity-warning
-              WHEN 'S' THEN if_abap_behv_message=>severity-success
-              ELSE if_abap_behv_message=>severity-information )
-            text     = ls_posting_message-message_text ) ) TO reported-/eacm/rzprfisc.
-      ENDLOOP.
+          %param = VALUE #(
+            Preview     = abap_true
+            MessageType = COND #( WHEN line_exists( lt_test_result[ type = 'E' ] ) THEN 'E' ELSE 'S' )
+            MessageText = 'Simulazione FISC eseguita senza schedulare job.' ) ) TO result.
+        CONTINUE.
+      ENDIF.
 
-      IF lv_message_type <> 'E'
-         AND ls_selection-test_run <> abap_true.
+      TRY.
+          DATA(lv_enqueued_count) = /eacm/cl_fisc_posting_request=>enqueue( ls_selection ).
 
-        DATA lt_post_update TYPE TABLE FOR UPDATE /EACM/R_ZPRFISC.
-        DATA ls_post_update LIKE LINE OF lt_post_update.
+          IF lv_enqueued_count > 0.
+            lv_enqueued_total += lv_enqueued_count.
+            lv_schedule_job = abap_true.
 
-        LOOP AT lt_posting_result INTO DATA(ls_posting_success) WHERE success = abap_true.
-          CLEAR ls_post_update.
-          DATA(lv_has_status_update) = abap_false.
+            APPEND VALUE #(
+              %cid = <key>-%cid
+              %msg = new_message_with_text(
+                severity = if_abap_behv_message=>severity-information
+                text     = |Richieste FISC accodate: { lv_enqueued_count }| ) )
+              TO reported-/eacm/rzprfisc.
 
-          ls_post_update-Bukrs = ls_posting_success-company_code.
-          ls_post_update-Vkorg = ls_posting_success-vkorg.
-          ls_post_update-Gjahr = ls_posting_success-fiscal_year.
-          ls_post_update-Zcdaz = ls_posting_success-agent.
-
-          IF ls_posting_success-period_index = 0.
-            ls_post_update-Ztprc = /eacm/if_fisc_types=>gc_status_historized.
-            ls_post_update-%control-Ztprc = if_abap_behv=>mk-on.
-            lv_has_status_update = abap_true.
+            APPEND VALUE #(
+              %cid = <key>-%cid
+              %param = VALUE #(
+                Preview     = abap_false
+                MessageType = 'S'
+                MessageText = |Richieste FISC accodate: { lv_enqueued_count }| ) ) TO result.
           ELSE.
-            DATA(lv_ztprc_field) = |Ztprc{ ls_posting_success-period_index }|.
+            APPEND VALUE #(
+              %cid = <key>-%cid
+              %msg = new_message_with_text(
+                severity = if_abap_behv_message=>severity-information
+                text     = 'Nessuna richiesta FISC accodata: periodo gia contabilizzato o gia in elaborazione.' ) )
+              TO reported-/eacm/rzprfisc.
 
-            UNASSIGN: <post_status>, <post_status_control>.
-            ASSIGN COMPONENT lv_ztprc_field OF STRUCTURE ls_post_update TO <post_status>.
-            ASSIGN COMPONENT lv_ztprc_field OF STRUCTURE ls_post_update-%control TO <post_status_control>.
-            IF <post_status> IS ASSIGNED AND <post_status_control> IS ASSIGNED.
-              <post_status> = /eacm/if_fisc_types=>gc_status_historized.
-              <post_status_control> = if_abap_behv=>mk-on.
-              lv_has_status_update = abap_true.
-            ENDIF.
-
-            IF ls_posting_success-is_final_period = abap_true.
-              ls_post_update-Ztprc = /eacm/if_fisc_types=>gc_status_historized.
-              ls_post_update-%control-Ztprc = if_abap_behv=>mk-on.
-              lv_has_status_update = abap_true.
-            ENDIF.
+            APPEND VALUE #(
+              %cid = <key>-%cid
+              %param = VALUE #(
+                Preview     = abap_false
+                MessageType = 'S'
+                MessageText = 'Nessuna richiesta FISC accodata.' ) ) TO result.
           ENDIF.
 
-          IF lv_has_status_update = abap_true.
-            APPEND ls_post_update TO lt_post_update.
-          ENDIF.
-        ENDLOOP.
+        CATCH cx_root INTO DATA(lx_enqueue).
+          APPEND VALUE #( %cid = <key>-%cid ) TO failed-/eacm/rzprfisc.
+          APPEND VALUE #(
+            %cid = <key>-%cid
+            %msg = new_message_with_text(
+              severity = if_abap_behv_message=>severity-error
+              text     = lx_enqueue->get_text( ) ) ) TO reported-/eacm/rzprfisc.
 
-        IF lt_post_update IS NOT INITIAL.
-          MODIFY ENTITIES OF /EACM/R_ZPRFISC IN LOCAL MODE
-            ENTITY /eacm/rZprfisc
-            UPDATE FROM lt_post_update
-            FAILED DATA(lt_failed_post_update)
-            REPORTED DATA(lt_reported_post_update).
-
-          APPEND LINES OF lt_reported_post_update-/eacm/rzprfisc TO reported-/eacm/rzprfisc.
-
-          IF lt_failed_post_update-/eacm/rzprfisc IS NOT INITIAL.
-            lv_status_save_failed = abap_true.
-            lv_status_save_message = |Errore durante aggiornamento stato contabilizzazione FISC: { lines( lt_failed_post_update-/eacm/rzprfisc ) } record.|.
-          ENDIF.
-        ENDIF.
-      ENDIF.
-
-      DATA(lv_message_text) = VALUE string( ).
-
-      IF lv_status_save_failed = abap_true.
-        lv_message_type = 'E'.
-        lv_message_text = lv_status_save_message.
-      ELSEIF lv_message_type = 'E'.
-        lv_message_text = |Contabilizzazione FISC terminata con errori: { lv_post_error_count } errori. Aprire i messaggi di dettaglio.|.
-      ELSEIF lv_message_type = 'W'.
-        lv_message_text = |Contabilizzazione FISC terminata con avvisi: { lv_post_warning_count } avvisi. Aprire i messaggi di dettaglio.|.
-      ELSE.
-        READ TABLE lt_posting_result INTO DATA(ls_message_for_result)
-          WITH KEY type = lv_message_type.
-
-        IF sy-subrc = 0.
-          lv_message_text = ls_message_for_result-message_text.
-        ELSEIF lines( lt_posting_result ) > 0.
-          lv_message_text = lt_posting_result[ 1 ]-message_text.
-        ELSE.
-          lv_message_text = 'Contabilizzazione FISC completata.'.
-        ENDIF.
-      ENDIF.
-
-      DATA(lv_severity) = COND #(
-        WHEN lv_message_type = 'E' THEN if_abap_behv_message=>severity-error
-        WHEN lv_message_type = 'W' THEN if_abap_behv_message=>severity-warning
-        ELSE if_abap_behv_message=>severity-success ).
-
-      IF lv_message_type = 'E'.
-        APPEND VALUE #( %cid = <key>-%cid ) TO failed-/eacm/rzprfisc.
-      ENDIF.
-
-      APPEND VALUE #(
-        %cid = <key>-%cid
-        %msg = new_message_with_text(
-          severity = lv_severity
-          text     = lv_message_text ) ) TO reported-/eacm/rzprfisc.
-
-      APPEND VALUE #(
-        %cid = <key>-%cid
-        %param = VALUE #(
-          Preview     = ls_selection-test_run
-          MessageType = lv_message_type
-          MessageText = lv_message_text ) ) TO result.
+          APPEND VALUE #(
+            %cid = <key>-%cid
+            %param = VALUE #(
+              Preview     = abap_false
+              MessageType = 'E'
+              MessageText = lx_enqueue->get_text( ) ) ) TO result.
+      ENDTRY.
     ENDLOOP.
+
+    IF lv_schedule_job = abap_true.
+      APPEND VALUE #(
+        %msg = new_message_with_text(
+          severity = if_abap_behv_message=>severity-information
+          text     = |Application Job FISC pianificato tra 30 secondi al salvataggio. Richieste totali: { lv_enqueued_total }| ) )
+        TO reported-/eacm/rzprfisc.
+    ENDIF.
   ENDMETHOD.
 
+ENDCLASS.
+
+CLASS lsc_/EACM/R_ZPRFISC IMPLEMENTATION.
+  METHOD save_modified.
+    /eacm/cl_fisc_posting_request=>save_pending( ).
+  ENDMETHOD.
 ENDCLASS.
 
 

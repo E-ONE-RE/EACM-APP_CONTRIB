@@ -1,0 +1,225 @@
+@Metadata.layer: #CORE
+@UI.headerInfo.title.type: #STANDARD
+@UI.headerInfo.title.value: 'Bukrs'
+@UI.headerInfo.description.type: #STANDARD
+@UI.headerInfo.description.value: 'Bukrs'
+annotate view /EACM/C_JOB_FISC with
+{
+  @UI.facet: [ {
+    label: 'General Information', 
+    id: 'GeneralInfo', 
+    purpose: #STANDARD, 
+    position: 10 , 
+    type: #IDENTIFICATION_REFERENCE
+  } ]
+  @UI.identification: [ {
+    position: 10 
+  } ]
+  @UI.lineItem: [ {
+    position: 10 
+  } ]
+  @UI.selectionField: [ {
+    position: 10 
+  } ]
+  Bukrs;
+  
+  @UI.identification: [ {
+    position: 20 
+  } ]
+  @UI.lineItem: [ {
+    position: 20 
+  } ]
+  @UI.selectionField: [ {
+    position: 20 
+  } ]
+  Vkorg;
+  
+  @UI.identification: [ {
+    position: 30 
+  } ]
+  @UI.lineItem: [ {
+    position: 30 
+  } ]
+  @UI.selectionField: [ {
+    position: 30 
+  } ]
+  Gjahr;
+  
+  @UI.identification: [ {
+    position: 40 
+  } ]
+  @UI.lineItem: [ {
+    position: 40 
+  } ]
+  @UI.selectionField: [ {
+    position: 40 
+  } ]
+  Zcdaz;
+
+  @UI.identification: [ {
+    position: 45 
+  } ]
+  @UI.lineItem: [ {
+    position: 45 
+  } ]
+  @UI.selectionField: [ {
+    position: 45 
+  } ]
+  Lifnr;
+    
+  @EndUserText.label: 'PeriodNo'
+  @UI.identification: [ {
+    position: 50 , 
+    label: 'PeriodNo'
+  } ]
+  @UI.lineItem: [ {
+    position: 50 , 
+    label: 'PeriodNo'
+  } ]
+  @UI.selectionField: [ {
+    position: 50 
+  } ]
+  PeriodNo;
+  
+  @EndUserText.label: 'Status'
+  @UI.identification: [ {
+    position: 60 , 
+    label: 'Status'
+  } ]
+  @UI.lineItem: [ {
+    position: 60 , 
+    label: 'Status'
+  } ]
+  @UI.selectionField: [ {
+    position: 60 
+  } ]
+  Status;
+  
+  @UI.identification: [ {
+    position: 70 
+  } ]
+  @UI.lineItem: [ {
+    position: 70 
+  } ]
+  @UI.selectionField: [ {
+    position: 70 
+  } ]
+  Bldat;
+  
+  @UI.identification: [ {
+    position: 80 
+  } ]
+  @UI.lineItem: [ {
+    position: 80 
+  } ]
+  @UI.selectionField: [ {
+    position: 80 
+  } ]
+  Budat;
+  
+  @UI.identification: [ {
+    position: 90 
+  } ]
+  Blart;
+  
+
+  
+  @EndUserText.label: 'Periodicity'
+  @UI.identification: [ {
+    position: 110 , 
+    label: 'Periodicity'
+  } ]
+  Periodicity;
+  
+  @EndUserText.label: 'IsFinal'
+  @UI.identification: [ {
+    position: 120 , 
+    label: 'IsFinal'
+  } ]
+  IsFinal;
+  
+  @EndUserText.label: 'TestRun'
+  @UI.identification: [ {
+    position: 130 , 
+    label: 'TestRun'
+  } ]
+  @UI.lineItem: [ {
+    position: 130 , 
+    label: 'TestRun'
+  } ]
+  TestRun;
+  
+  @UI.identification: [ {
+    position: 140 
+  } ]
+  @UI.lineItem: [ {
+    position: 140 
+  } ]
+  Amount;
+  
+  @UI.identification: [ {
+    position: 150 
+  } ]
+  @UI.lineItem: [ {
+    position: 150 
+  } ]
+  Xblnr;
+  
+  @UI.identification: [ {
+    position: 160 
+  } ]
+  XblnrGjahr;
+  
+  @UI.identification: [ {
+    position: 170 
+  } ]
+  @UI.lineItem: [ {
+    position: 170 
+  } ]
+  @UI.selectionField: [ {
+    position: 170 
+  } ]
+  Belnr;
+  
+  @UI.identification: [ {
+    position: 180 
+  } ]
+  @UI.lineItem: [ {
+    position: 180 
+  } ]
+  BelnrGjahr;
+  
+  @UI.identification: [ {
+    position: 190 
+  } ]
+  @UI.selectionField: [ {
+    position: 190 
+  } ]
+  CreatedBy;
+  
+  @UI.identification: [ {
+    position: 200 
+  } ]
+  CreatedAt;
+  
+  @UI.identification: [ {
+    position: 210 
+  } ]
+  ChangedBy;
+  
+  @UI.identification: [ {
+    position: 220 
+  } ]
+  ChangedAt;
+  
+  @EndUserText.label: 'LastMessage'
+  @UI.identification: [ {
+    position: 230 , 
+    label: 'LastMessage'
+  } ]
+  @UI.lineItem: [ {
+    position: 230 , 
+    label: 'LastMessage'
+  } ]
+  LastMessage;
+}

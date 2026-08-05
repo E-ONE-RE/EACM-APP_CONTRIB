@@ -1,0 +1,19 @@
+{
+  "formatVersion": "1",
+  "header": {
+    "description": "Posting FISC richieste in coda",
+    "originalLanguage": "en",
+    "abapLanguageVersion": "cloudDevelopment"
+  },
+  "generalInformation": {
+    "catalogName": "/EACM/APJ_FISC_POST"
+  },
+  "parameters": {
+    "singleValueParameters": [
+      {
+        "name": "P_MAX",
+        "value": "300"
+      }
+    ]
+  }
+}
