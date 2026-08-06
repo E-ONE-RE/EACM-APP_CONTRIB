@@ -1,0 +1,16 @@
+{
+  "formatVersion": "1",
+  "header": {
+    "description": "Posting FIRR asincrono",
+    "originalLanguage": "en",
+    "abapLanguageVersion": "cloudDevelopment"
+  },
+  "generalInformation": {
+    "className": "/EACM/CL_FIRR_POSTING_APJ"
+  },
+  "parameters": [
+    {
+      "name": "P_MAX"
+    }
+  ]
+}

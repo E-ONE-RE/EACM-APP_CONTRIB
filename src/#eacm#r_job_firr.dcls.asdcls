@@ -1,0 +1,6 @@
+@EndUserText.label: '/EACM/R_JOB_FIRR'
+@MappingRole: true
+define role /EACM/R_JOB_FIRR {
+  grant select on /EACM/R_JOB_FIRR
+  where TRUE;
+}

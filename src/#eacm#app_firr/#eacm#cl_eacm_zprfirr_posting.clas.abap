@@ -8,6 +8,7 @@ CLASS /eacm/cl_eacm_zprfirr_posting DEFINITION
       BEGIN OF ty_selection,
         bukrs    TYPE bukrs,
         gjahr    TYPE gjahr,
+        vkorg    TYPE vkorg,
         bldat    TYPE budat,
         budat    TYPE budat,
         blart    TYPE blart,
@@ -32,7 +33,7 @@ CLASS /eacm/cl_eacm_zprfirr_posting DEFINITION
         total_status_field  TYPE string,
         external_reference  TYPE c LENGTH 16,
         accounting_document TYPE c LENGTH 10,
-        fiscal_year         TYPE c LENGTH 4,
+        fiscal_year         TYPE gjahr,
         skipped             TYPE abap_bool,
         success             TYPE abap_bool,
         processing_status   TYPE c LENGTH 1,
@@ -50,6 +51,26 @@ CLASS /eacm/cl_eacm_zprfirr_posting DEFINITION
         /eacm/cx_eacm_posting
         cx_http_dest_provider_error
         cx_web_http_client_error.
+
+    METHODS enqueue_status_requests
+      IMPORTING is_selection TYPE ty_selection
+      RETURNING VALUE(rv_count) TYPE i
+      RAISING /eacm/cx_eacm_posting.
+
+    METHODS count_status_requests
+      IMPORTING is_selection TYPE ty_selection
+      RETURNING VALUE(rv_count) TYPE i
+      RAISING /eacm/cx_eacm_posting.
+
+    METHODS update_status_schedule_message
+      IMPORTING
+        is_selection TYPE ty_selection
+        iv_message   TYPE string
+        iv_status    TYPE /eacm/job_firr-status OPTIONAL.
+
+    METHODS process_status
+      IMPORTING is_status TYPE /eacm/job_firr
+      RETURNING VALUE(rt_result) TYPE tt_post_result.
 
   PRIVATE SECTION.
     TYPES:
@@ -101,6 +122,13 @@ CLASS /eacm/cl_eacm_zprfirr_posting DEFINITION
         skip_reason             TYPE string,
       END OF ty_firr_doc,
       tt_firr_doc TYPE STANDARD TABLE OF ty_firr_doc WITH DEFAULT KEY.
+
+    TYPES:
+      BEGIN OF ty_existing_document,
+        exists              TYPE abap_bool,
+        accounting_document TYPE belnr_d,
+        fiscal_year         TYPE gjahr,
+      END OF ty_existing_document.
 
     DATA mt_docs TYPE tt_firr_doc.
     DATA mt_zpraa TYPE STANDARD TABLE OF /eacm/zpraa WITH DEFAULT KEY.
@@ -207,6 +235,41 @@ CLASS /eacm/cl_eacm_zprfirr_posting DEFINITION
         is_doc            TYPE ty_firr_doc
       RETURNING
         VALUE(rs_request) TYPE /eacm/cl_eacm_journal_post_api=>ty_request.
+
+    METHODS build_status_from_doc
+      IMPORTING
+        is_selection TYPE ty_selection
+        is_doc       TYPE ty_firr_doc
+      RETURNING VALUE(rs_status) TYPE /eacm/job_firr.
+
+    METHODS mark_status_in_process
+      IMPORTING is_status TYPE /eacm/job_firr.
+
+    METHODS mark_status_accounted
+      IMPORTING
+        is_status              TYPE /eacm/job_firr
+        iv_message             TYPE string
+        iv_accounting_document TYPE belnr_d OPTIONAL
+        iv_fiscal_year         TYPE gjahr OPTIONAL.
+
+    METHODS mark_status_error
+      IMPORTING
+        is_status  TYPE /eacm/job_firr
+        iv_message TYPE string.
+
+    METHODS mark_firr_row_posted
+      IMPORTING is_status TYPE /eacm/job_firr.
+
+    METHODS recover_in_process_status
+      IMPORTING is_status TYPE /eacm/job_firr
+      RETURNING VALUE(rv_recovered) TYPE abap_bool.
+
+    METHODS read_existing_document
+      IMPORTING
+        iv_bukrs TYPE bukrs
+        iv_gjahr TYPE gjahr
+        iv_xblnr TYPE xblnr
+      RETURNING VALUE(rs_document) TYPE ty_existing_document.
 ENDCLASS.
 
 
@@ -391,6 +454,7 @@ CLASS /eacm/cl_eacm_zprfirr_posting IMPLEMENTATION.
       FROM /eacm/zprfirr
       WHERE bukrs = @is_selection-bukrs
         AND gjahr = @is_selection-gjahr
+        AND ( vkorg = @is_selection-vkorg OR @is_selection-vkorg = '' )
         AND ( zcdaz = @is_selection-zcdaz OR @is_selection-zcdaz = '' )
       INTO TABLE @DATA(lt_zprfirr).
 
@@ -418,7 +482,7 @@ CLASS /eacm/cl_eacm_zprfirr_posting IMPLEMENTATION.
         lifnr                = <ls_zprfirr>-lifnr
         ztpag                = ls_context-zpraa-ztpag
         waerk                = <ls_zprfirr>-waerk
-        xblnr                = |{ <ls_zprfirr>-zcdaz }_FIRR|
+        xblnr                = |{ ls_period-period_id }{ <ls_zprfirr>-vkorg }{ <ls_zprfirr>-zcdaz }|
         period_num           = ls_period-period_num
         period_id            = ls_period-period_id
         period_counter       = ls_period-period_counter
@@ -847,6 +911,354 @@ CLASS /eacm/cl_eacm_zprfirr_posting IMPLEMENTATION.
       cost_center       = is_doc-kostl
       profit_center     = COND #( WHEN ms_zpr01-zgfirr = 'M' THEN '' ELSE is_doc-prctr )
       item_text         = 'eACM - FIRR Cost' ) TO rs_request-items.
+  ENDMETHOD.
+
+
+  METHOD enqueue_status_requests.
+    DATA lv_now TYPE /eacm/job_firr-changed_at.
+
+    IF is_selection-pa_test = abap_true.
+      RETURN.
+    ENDIF.
+
+    load_context( is_selection ).
+    load_reference_data( is_selection ).
+    build_accounting_data( is_selection ).
+    GET TIME STAMP FIELD lv_now.
+
+    LOOP AT mt_docs INTO DATA(ls_doc).
+      DATA(ls_status) = build_status_from_doc(
+        is_selection = is_selection
+        is_doc       = ls_doc ).
+
+      SELECT SINGLE status
+        FROM /eacm/job_firr
+        WHERE bukrs     = @ls_status-bukrs
+          AND vkorg     = @ls_status-vkorg
+          AND gjahr     = @ls_status-gjahr
+          AND zcdaz     = @ls_status-zcdaz
+          AND period_no = @ls_status-period_no
+        INTO @DATA(lv_status).
+
+      IF sy-subrc = 0.
+        IF lv_status = 'C' OR lv_status = 'W'.
+          CONTINUE.
+        ENDIF.
+
+        UPDATE /eacm/job_firr
+          SET status       = 'I',
+              bldat        = @ls_status-bldat,
+              budat        = @ls_status-budat,
+              blart        = @ls_status-blart,
+              ztpag        = @ls_status-ztpag,
+              pa_fratt     = @ls_status-pa_fratt,
+              p_zuonr      = @ls_status-p_zuonr,
+              kokrs        = @ls_status-kokrs,
+              status_field = @ls_status-status_field,
+              is_final     = @ls_status-is_final,
+              is_skipped   = @ls_status-is_skipped,
+              xblnr        = @ls_status-xblnr,
+              xblnr_gjahr  = @ls_status-xblnr_gjahr,
+              belnr        = '',
+              belnr_gjahr  = '',
+              changed_by   = @sy-uname,
+              changed_at   = @lv_now,
+              last_message = 'Richiesta FIRR pronta per contabilizzazione'
+          WHERE bukrs     = @ls_status-bukrs
+            AND vkorg     = @ls_status-vkorg
+            AND gjahr     = @ls_status-gjahr
+            AND zcdaz     = @ls_status-zcdaz
+            AND period_no = @ls_status-period_no.
+      ELSE.
+        ls_status-created_by = sy-uname.
+        ls_status-created_at = lv_now.
+        ls_status-changed_by = sy-uname.
+        ls_status-changed_at = lv_now.
+        ls_status-last_message = 'Richiesta FIRR pronta per contabilizzazione'.
+        INSERT /eacm/job_firr FROM @ls_status.
+      ENDIF.
+
+      rv_count += 1.
+    ENDLOOP.
+  ENDMETHOD.
+
+
+  METHOD count_status_requests.
+    IF is_selection-pa_test = abap_true.
+      RETURN.
+    ENDIF.
+
+    load_context( is_selection ).
+    load_reference_data( is_selection ).
+    build_accounting_data( is_selection ).
+
+    LOOP AT mt_docs INTO DATA(ls_doc).
+      DATA(ls_status) = build_status_from_doc(
+        is_selection = is_selection
+        is_doc       = ls_doc ).
+
+      SELECT SINGLE status
+        FROM /eacm/job_firr
+        WHERE bukrs     = @ls_status-bukrs
+          AND vkorg     = @ls_status-vkorg
+          AND gjahr     = @ls_status-gjahr
+          AND zcdaz     = @ls_status-zcdaz
+          AND period_no = @ls_status-period_no
+        INTO @DATA(lv_status).
+
+      IF sy-subrc = 0 AND ( lv_status = 'C' OR lv_status = 'W' ).
+        CONTINUE.
+      ENDIF.
+
+      rv_count += 1.
+    ENDLOOP.
+  ENDMETHOD.
+
+
+  METHOD update_status_schedule_message.
+    DATA lv_now TYPE /eacm/job_firr-changed_at.
+    GET TIME STAMP FIELD lv_now.
+
+    IF iv_status IS INITIAL.
+      UPDATE /eacm/job_firr
+        SET changed_by   = @sy-uname,
+            changed_at   = @lv_now,
+            last_message = @iv_message
+        WHERE bukrs = @is_selection-bukrs
+          AND gjahr = @is_selection-gjahr
+          AND ( vkorg = @is_selection-vkorg OR @is_selection-vkorg = '' )
+          AND ( zcdaz = @is_selection-zcdaz OR @is_selection-zcdaz = '' )
+          AND status <> 'C'.
+    ELSE.
+      UPDATE /eacm/job_firr
+        SET status       = @iv_status,
+            changed_by   = @sy-uname,
+            changed_at   = @lv_now,
+            last_message = @iv_message
+        WHERE bukrs = @is_selection-bukrs
+          AND gjahr = @is_selection-gjahr
+          AND ( vkorg = @is_selection-vkorg OR @is_selection-vkorg = '' )
+          AND ( zcdaz = @is_selection-zcdaz OR @is_selection-zcdaz = '' )
+          AND status <> 'C'.
+    ENDIF.
+  ENDMETHOD.
+
+
+  METHOD process_status.
+    IF is_status-status = 'C'.
+      RETURN.
+    ENDIF.
+
+    IF is_status-status = 'W'
+       AND recover_in_process_status( is_status ) = abap_true.
+      RETURN.
+    ENDIF.
+
+    mark_status_in_process( is_status ).
+    COMMIT WORK AND WAIT.
+
+    DATA(ls_selection) = VALUE ty_selection(
+      bukrs    = is_status-bukrs
+      gjahr    = is_status-gjahr
+      vkorg    = is_status-vkorg
+      bldat    = is_status-bldat
+      budat    = is_status-budat
+      blart    = is_status-blart
+      zcdaz    = is_status-zcdaz
+      ztpag    = is_status-ztpag
+      pa_fratt = is_status-pa_fratt
+      p_zuonr  = is_status-p_zuonr
+      kokrs    = is_status-kokrs
+      pa_test  = abap_false ).
+
+    TRY.
+        rt_result = execute( ls_selection ).
+
+        READ TABLE rt_result INTO DATA(ls_error) WITH KEY success = abap_false.
+        IF sy-subrc = 0.
+          mark_status_error(
+            is_status  = is_status
+            iv_message = ls_error-message_text ).
+        ELSE.
+          READ TABLE rt_result INTO DATA(ls_success) WITH KEY success = abap_true.
+          IF sy-subrc = 0.
+            mark_status_accounted(
+              is_status              = is_status
+              iv_message             = ls_success-message_text
+              iv_accounting_document = ls_success-accounting_document
+              iv_fiscal_year         = ls_success-fiscal_year ).
+          ELSE.
+            mark_status_error(
+              is_status  = is_status
+              iv_message = 'Nessun documento FIRR elaborato dal job.' ).
+          ENDIF.
+        ENDIF.
+
+      CATCH cx_root INTO DATA(lx_error).
+        mark_status_error(
+          is_status  = is_status
+          iv_message = lx_error->get_text( ) ).
+    ENDTRY.
+
+    /eacm/cl_api_log=>flush( ).
+    COMMIT WORK AND WAIT.
+  ENDMETHOD.
+
+
+  METHOD build_status_from_doc.
+    rs_status = VALUE #(
+      bukrs        = is_doc-bukrs
+      vkorg        = is_doc-vkorg
+      gjahr        = is_doc-gjahr
+      zcdaz        = is_doc-zcdaz
+      period_no    = is_doc-period_id
+      status       = 'I'
+      bldat        = is_selection-bldat
+      budat        = is_selection-budat
+      blart        = is_selection-blart
+      ztpag        = is_doc-ztpag
+      pa_fratt     = is_selection-pa_fratt
+      p_zuonr      = is_selection-p_zuonr
+      kokrs        = is_selection-kokrs
+      status_field = is_doc-status_field
+      is_final     = is_doc-final_period
+      is_skipped   = is_doc-skipped
+      xblnr        = is_doc-xblnr
+      xblnr_gjahr  = is_doc-gjahr ).
+  ENDMETHOD.
+
+
+  METHOD mark_status_in_process.
+    DATA lv_now TYPE /eacm/job_firr-changed_at.
+    GET TIME STAMP FIELD lv_now.
+
+    UPDATE /eacm/job_firr
+      SET status       = 'W',
+          changed_by   = @sy-uname,
+          changed_at   = @lv_now,
+          last_message = 'Contabilizzazione FIRR in elaborazione'
+      WHERE bukrs     = @is_status-bukrs
+        AND vkorg     = @is_status-vkorg
+        AND gjahr     = @is_status-gjahr
+        AND zcdaz     = @is_status-zcdaz
+        AND period_no = @is_status-period_no.
+  ENDMETHOD.
+
+
+  METHOD mark_status_accounted.
+    DATA lv_now TYPE /eacm/job_firr-changed_at.
+    GET TIME STAMP FIELD lv_now.
+
+    mark_firr_row_posted( is_status ).
+
+    UPDATE /eacm/job_firr
+      SET status       = 'C',
+          belnr        = @iv_accounting_document,
+          belnr_gjahr  = @iv_fiscal_year,
+          changed_by   = @sy-uname,
+          changed_at   = @lv_now,
+          last_message = @iv_message
+      WHERE bukrs     = @is_status-bukrs
+        AND vkorg     = @is_status-vkorg
+        AND gjahr     = @is_status-gjahr
+        AND zcdaz     = @is_status-zcdaz
+        AND period_no = @is_status-period_no.
+  ENDMETHOD.
+
+
+  METHOD mark_status_error.
+    DATA lv_now TYPE /eacm/job_firr-changed_at.
+    GET TIME STAMP FIELD lv_now.
+
+    UPDATE /eacm/job_firr
+      SET status       = 'E',
+          changed_by   = @sy-uname,
+          changed_at   = @lv_now,
+          last_message = @iv_message
+      WHERE bukrs     = @is_status-bukrs
+        AND vkorg     = @is_status-vkorg
+        AND gjahr     = @is_status-gjahr
+        AND zcdaz     = @is_status-zcdaz
+        AND period_no = @is_status-period_no.
+  ENDMETHOD.
+
+
+  METHOD mark_firr_row_posted.
+    SELECT SINGLE *
+      FROM /eacm/zprfirr
+      WHERE bukrs = @is_status-bukrs
+        AND vkorg = @is_status-vkorg
+        AND gjahr = @is_status-gjahr
+        AND zcdaz = @is_status-zcdaz
+      INTO @DATA(ls_firr).
+
+    IF sy-subrc <> 0.
+      RETURN.
+    ENDIF.
+
+    FIELD-SYMBOLS <status> TYPE any.
+    ASSIGN COMPONENT is_status-status_field OF STRUCTURE ls_firr TO <status>.
+    IF <status> IS ASSIGNED AND <status> = 'C'.
+      <status> = 'S'.
+    ENDIF.
+
+    IF is_status-is_final = abap_true.
+      ls_firr-ztprc = 'S'.
+    ENDIF.
+
+    MODIFY /eacm/zprfirr FROM @ls_firr.
+  ENDMETHOD.
+
+
+  METHOD recover_in_process_status.
+    IF is_status-is_skipped = abap_true.
+      mark_status_accounted(
+        is_status  = is_status
+        iv_message = 'Richiesta FIRR senza importo recuperata e completata.' ).
+      COMMIT WORK AND WAIT.
+      rv_recovered = abap_true.
+      RETURN.
+    ENDIF.
+
+    DATA(ls_existing_document) = read_existing_document(
+      iv_bukrs = is_status-bukrs
+      iv_gjahr = is_status-xblnr_gjahr
+      iv_xblnr = is_status-xblnr ).
+
+    IF ls_existing_document-exists = abap_true.
+      mark_status_accounted(
+        is_status              = is_status
+        iv_message             = 'Documento contabile FIRR gia esistente: stato recuperato senza nuova contabilizzazione'
+        iv_accounting_document = ls_existing_document-accounting_document
+        iv_fiscal_year         = ls_existing_document-fiscal_year ).
+      /eacm/cl_api_log=>flush( ).
+      COMMIT WORK AND WAIT.
+      rv_recovered = abap_true.
+    ENDIF.
+  ENDMETHOD.
+
+
+  METHOD read_existing_document.
+    DATA lv_sender_fiscal_year TYPE string.
+    lv_sender_fiscal_year = |{ iv_gjahr }|.
+
+    TRY.
+        DATA(lo_reader) = NEW /eacm/cl_api_acct_doc_read(
+          i_servide_id = /eacm/cl_api_acct_doc_read=>mapp_service_id ).
+
+        DATA(ls_map) = lo_reader->read_document_map(
+          iv_sender_logical_system      = ''
+          iv_sender_company_code        = iv_bukrs
+          iv_sender_accounting_document = iv_xblnr
+          iv_sender_fiscal_year         = lv_sender_fiscal_year ).
+
+        rs_document = VALUE #(
+          exists              = xsdbool( ls_map-AccountingDocument IS NOT INITIAL )
+          accounting_document = ls_map-AccountingDocument
+          fiscal_year         = ls_map-FiscalYear ).
+      CATCH /eacm/cx_api_error cx_sy_itab_line_not_found.
+        CLEAR rs_document.
+    ENDTRY.
   ENDMETHOD.
 ENDCLASS.
 

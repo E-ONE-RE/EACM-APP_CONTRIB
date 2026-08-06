@@ -172,10 +172,6 @@ CLASS /eacm/cl_firr_engine DEFINITION
     METHODS distribute_by_brand
       CHANGING ct_firr TYPE /eacm/if_firr_types=>tt_firr.
 
-    METHODS save_result
-      IMPORTING it_firr TYPE /eacm/if_firr_types=>tt_firr
-      RETURNING VALUE(rv_saved_rows) TYPE i.
-
     CLASS-METHODS last_day_of_month
       IMPORTING
         iv_year  TYPE gjahr
@@ -360,7 +356,7 @@ CLASS /EACM/CL_FIRR_ENGINE IMPLEMENTATION.
 
     IF ls_request-definitive = abap_true
        AND NOT line_exists( rs_result-messages[ type = /eacm/if_firr_types=>gc_msg_error ] ).
-      rs_result-saved_rows = save_result( rs_result-firr_rows ).
+      rs_result-saved_rows = 0.
     ENDIF.
   ENDMETHOD.
 
@@ -450,40 +446,6 @@ CLASS /EACM/CL_FIRR_ENGINE IMPLEMENTATION.
   ENDMETHOD.
 
 
-  METHOD save_result.
-    DATA lt_firr TYPE /eacm/if_firr_types=>tt_firr.
-    DATA lv_timestamp TYPE timestampl.
-
-    lt_firr = it_firr.
-    GET TIME STAMP FIELD lv_timestamp.
-
-    LOOP AT lt_firr ASSIGNING FIELD-SYMBOL(<firr>).
-      SELECT SINGLE created_by, created_at
-        FROM /eacm/zprfirr
-        WHERE bukrs = @<firr>-bukrs
-          AND vkorg = @<firr>-vkorg
-          AND gjahr = @<firr>-gjahr
-          AND zcdaz = @<firr>-zcdaz
-        INTO ( @DATA(lv_created_by), @DATA(lv_created_at) ).
-
-      IF sy-subrc = 0.
-        <firr>-created_by = lv_created_by.
-        <firr>-created_at = lv_created_at.
-      ELSE.
-        <firr>-created_by = sy-uname.
-        <firr>-created_at = lv_timestamp.
-      ENDIF.
-
-      <firr>-changed_by = sy-uname.
-      <firr>-changed_at = lv_timestamp.
-      <firr>-local_last_changed_at = lv_timestamp.
-    ENDLOOP.
-
-    MODIFY /eacm/zprfirr FROM TABLE @lt_firr.
-    rv_saved_rows = sy-dbcnt.
-  ENDMETHOD.
-
-
   METHOD last_day_of_month.
     DATA(lv_month) = CONV i( iv_month ).
     DATA(lv_year) = CONV i( iv_year ).
@@ -538,6 +500,7 @@ CLASS /EACM/CL_FIRR_ENGINE IMPLEMENTATION.
            zclpr AS commission_class
       FROM /eacm/zpr08
       WHERE bukrs = @iv_company_code
+      AND ( zcaan = @abap_true OR zesfirr = @abap_true )
       INTO TABLE @lt_excluded.
 
     LOOP AT lt_excluded INTO DATA(ls_excluded).
@@ -718,9 +681,14 @@ CLASS /EACM/CL_FIRR_ENGINE IMPLEMENTATION.
     DATA lt_contract_match TYPE STANDARD TABLE OF ty_contract_context WITH EMPTY KEY.
     DATA ls_rule TYPE ty_rule_context.
     DATA lv_adjustment TYPE /eacm/zprindrett-firr.
+    DATA lv_curr_lifnr TYPE /eacm/zprfirr-lifnr.
+    DATA lv_last_amount TYPE /eacm/zprfirr-zfpmat.
+    DATA ls_save TYPE ty_rule_context.
+    DATA lv_new_value TYPE /eacm/zpr24-zsca1.
 
+    CLEAR: lv_curr_lifnr, ls_rule, ls_save.
     LOOP AT ct_firr ASSIGNING FIELD-SYMBOL(<firr>).
-      CLEAR: ls_contract, ls_rule, lv_adjustment.
+      CLEAR: ls_contract, lv_adjustment.
       CLEAR lt_contract_match.
 
       SELECT zcdaz AS agent,
@@ -750,27 +718,33 @@ CLASS /EACM/CL_FIRR_ENGINE IMPLEMENTATION.
 
       ls_contract-supplier = <firr>-lifnr.
 
-      SELECT SINGLE ztman AS firr_model,
-                    zper1 AS percent_1,
-                    zper2 AS percent_2,
-                    zper3 AS percent_3,
-                    zsca1 AS threshold_1,
-                    zsca2 AS threshold_2,
-                    zsca3 AS threshold_3,
-                    zmese AS month_rule,
-                    zwaer AS firr_currency
-        FROM /eacm/zpr24
-        WHERE ztman = @ls_contract-firr_model
-        INTO CORRESPONDING FIELDS OF @ls_rule.
-
-      IF sy-subrc <> 0.
-        APPEND VALUE #( type = /eacm/if_firr_types=>gc_msg_warning
-                        company = <firr>-bukrs
-                        fiscal_year = <firr>-gjahr
-                        vkorg = <firr>-vkorg
-                        agent = <firr>-zcdaz
-                        text = |Regola FIRR { ls_contract-firr_model } non trovata in /EACM/ZPR24| ) TO ct_messages.
-        CONTINUE.
+      IF <firr>-lifnr NE lv_curr_lifnr.
+        lv_curr_lifnr = <firr>-lifnr.
+*
+        SELECT SINGLE ztman AS firr_model,
+                      zper1 AS percent_1,
+                      zper2 AS percent_2,
+                      zper3 AS percent_3,
+                      zsca1 AS threshold_1,
+                      zsca2 AS threshold_2,
+                      zsca3 AS threshold_3,
+                      zmese AS month_rule,
+                      zwaer AS firr_currency
+          FROM /eacm/zpr24
+          WHERE ztman = @ls_contract-firr_model
+          INTO CORRESPONDING FIELDS OF @ls_rule.
+*
+        IF sy-subrc <> 0.
+          APPEND VALUE #( type = /eacm/if_firr_types=>gc_msg_warning
+                          company = <firr>-bukrs
+                          fiscal_year = <firr>-gjahr
+                          vkorg = <firr>-vkorg
+                          agent = <firr>-zcdaz
+                          text = |Regola FIRR { ls_contract-firr_model } non trovata in /EACM/ZPR24| ) TO ct_messages.
+          CONTINUE.
+        ENDIF.
+*
+        ls_save = ls_rule.
       ENDIF.
 
       DATA(lv_months) = calculate_months(
@@ -801,6 +775,22 @@ CLASS /EACM/CL_FIRR_ENGINE IMPLEMENTATION.
         iv_threshold_1 = ls_rule-threshold_1
         iv_threshold_2 = ls_rule-threshold_2
         iv_threshold_3 = ls_rule-threshold_3 ).
+
+      IF lv_months NE 0.
+        lv_last_amount = <firr>-zfpmat * 12 / lv_months.
+        IF <firr>-zfpmat GT 0.
+          ls_rule-threshold_1 = COND #( WHEN lv_last_amount >= ls_rule-threshold_1 THEN 0 ELSE ls_rule-threshold_1 - lv_last_amount ).
+          ls_rule-threshold_2 = COND #( WHEN lv_last_amount >= ls_rule-threshold_2 THEN 0 ELSE ls_rule-threshold_2 - lv_last_amount ).
+          ls_rule-threshold_3 = COND #( WHEN lv_last_amount >= ls_rule-threshold_3 THEN 0 ELSE ls_rule-threshold_3 - lv_last_amount ).
+        ELSE.
+          lv_new_value = ls_rule-threshold_1 + abs( lv_last_amount ).
+          ls_rule-threshold_1 = COND #( WHEN lv_new_value >= ls_save-threshold_1 THEN ls_save-threshold_1 ELSE lv_new_value ).
+          lv_new_value = ls_rule-threshold_2 + abs( lv_last_amount ).
+          ls_rule-threshold_2 = COND #( WHEN lv_new_value >= ls_save-threshold_2 THEN ls_save-threshold_2 ELSE lv_new_value ).
+          lv_new_value = ls_rule-threshold_3 + abs( lv_last_amount ).
+          ls_rule-threshold_3 = COND #( WHEN lv_new_value >= ls_save-threshold_3 THEN ls_save-threshold_3 ELSE lv_new_value ).
+        ENDIF.
+      ENDIF.
 
       apply_period_amounts(
         EXPORTING

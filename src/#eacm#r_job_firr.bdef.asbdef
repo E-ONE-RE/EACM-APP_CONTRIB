@@ -1,0 +1,73 @@
+managed implementation in class /EACM/BP_R_JOB_FIRR unique;
+strict ( 2 );
+with draft;
+extensible;
+define behavior for /EACM/R_JOB_FIRR alias /eacm/rJobFirr
+persistent table /EACM/JOB_FIRR
+extensible
+draft table /EACM/JOB_FIRR_D
+etag master ChangedAt
+lock master total etag ChangedAt
+authorization master( global )
+{
+  field ( mandatory : create )
+   Bukrs,
+   Vkorg,
+   Gjahr,
+   Zcdaz,
+   PeriodNo;
+
+  field ( readonly )
+   CreatedBy,
+   CreatedAt,
+   ChangedBy,
+   ChangedAt;
+
+  field ( readonly : update )
+   Bukrs,
+   Vkorg,
+   Gjahr,
+   Zcdaz,
+   PeriodNo;
+
+
+  create;
+  update;
+  delete;
+
+  draft action Activate optimized;
+  draft action Discard;
+  draft action Edit;
+  draft action Resume;
+  draft determine action Prepare;
+
+  mapping for /EACM/JOB_FIRR corresponding extensible
+  {
+    Bukrs = BUKRS;
+    Vkorg = VKORG;
+    Gjahr = GJAHR;
+    Zcdaz = ZCDAZ;
+    PeriodNo = PERIOD_NO;
+    Status = STATUS;
+    Bldat = BLDAT;
+    Budat = BUDAT;
+    Blart = BLART;
+    Ztpag = ZTPAG;
+    PaFratt = PA_FRATT;
+    PZuonr = P_ZUONR;
+    Kokrs = KOKRS;
+    StatusField = STATUS_FIELD;
+    IsFinal = IS_FINAL;
+    IsSkipped = IS_SKIPPED;
+    Xblnr = XBLNR;
+    XblnrGjahr = XBLNR_GJAHR;
+    Belnr = BELNR;
+    BelnrGjahr = BELNR_GJAHR;
+    CreatedBy = CREATED_BY;
+    CreatedAt = CREATED_AT;
+    ChangedBy = CHANGED_BY;
+    ChangedAt = CHANGED_AT;
+    LastMessage = LAST_MESSAGE;
+  }
+
+}

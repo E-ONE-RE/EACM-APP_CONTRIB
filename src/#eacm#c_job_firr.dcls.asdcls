@@ -1,0 +1,6 @@
+@EndUserText.label: '/EACM/C_JOB_FIRR'
+@MappingRole: true
+define role /EACM/C_JOB_FIRR {
+  grant select on /EACM/C_JOB_FIRR
+  where INHERITING CONDITIONS FROM ENTITY /EACM/R_JOB_FIRR REPLACING { ROOT WITH _BaseEntity };
+}
