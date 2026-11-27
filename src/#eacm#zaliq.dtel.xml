@@ -5,10 +5,10 @@
    <DD04V>
     <ROLLNAME>/EACM/ZALIQ</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
-    <HEADLEN>15</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>15</SCRLEN2>
-    <SCRLEN3>15</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Rate Percentage</DDTEXT>
     <REPTEXT>Rate Perce</REPTEXT>
     <SCRTEXT_S>Rate Perce</SCRTEXT_S>
@@ -27,11 +27,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Percentuale Aliquota</DDTEXT>
-     <REPTEXT>Percentual</REPTEXT>
-     <SCRTEXT_S>Percentual</SCRTEXT_S>
-     <SCRTEXT_M>Percentuale Ali</SCRTEXT_M>
-     <SCRTEXT_L>Percentuale Aliquota</SCRTEXT_L>
+     <DDTEXT>Percentuale aliquota</DDTEXT>
+     <REPTEXT>Percentuale aliquota</REPTEXT>
+     <SCRTEXT_S>Aliquota</SCRTEXT_S>
+     <SCRTEXT_M>Perc. aliquota</SCRTEXT_M>
+     <SCRTEXT_L>Percentuale aliquota</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

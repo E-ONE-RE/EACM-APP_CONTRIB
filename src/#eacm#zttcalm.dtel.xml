@@ -6,10 +6,10 @@
     <ROLLNAME>/EACM/ZTTCALM</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/KOEIN</DOMNAME>
-    <HEADLEN>23</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>15</SCRLEN2>
-    <SCRLEN3>20</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Total Calculated Amount</DDTEXT>
     <REPTEXT>Total Calc</REPTEXT>
     <SCRTEXT_S>Total Calc</SCRTEXT_S>
@@ -25,11 +25,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Totale Importo Calcolato</DDTEXT>
-     <REPTEXT>Totale Imp</REPTEXT>
-     <SCRTEXT_S>Totale Imp</SCRTEXT_S>
-     <SCRTEXT_M>Totale Importo</SCRTEXT_M>
-     <SCRTEXT_L>Totale Importo Calco</SCRTEXT_L>
+     <DDTEXT>Importo totale calcolato</DDTEXT>
+     <REPTEXT>Importo totale calcolato</REPTEXT>
+     <SCRTEXT_S>Tot.calc.</SCRTEXT_S>
+     <SCRTEXT_M>Tot. calcolato</SCRTEXT_M>
+     <SCRTEXT_L>Importo totale calcolato</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

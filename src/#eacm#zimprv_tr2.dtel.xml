@@ -6,10 +6,10 @@
     <ROLLNAME>/EACM/ZIMPRV_TR2</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/KOEIN</DOMNAME>
-    <HEADLEN>18</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>15</SCRLEN2>
-    <SCRLEN3>18</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Transfer Revenue 2</DDTEXT>
     <REPTEXT>Transfer R</REPTEXT>
     <SCRTEXT_S>Transfer R</SCRTEXT_S>
@@ -25,11 +25,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Ricavo Trasferimento 2</DDTEXT>
-     <REPTEXT>Ricavo Tra</REPTEXT>
-     <SCRTEXT_S>Ricavo Tra</SCRTEXT_S>
-     <SCRTEXT_M>Ricavo Trasferi</SCRTEXT_M>
-     <SCRTEXT_L>Ricavo Trasferimento</SCRTEXT_L>
+     <DDTEXT>Importo provv. FISC 2</DDTEXT>
+     <REPTEXT>Importo provv. FISC 2</REPTEXT>
+     <SCRTEXT_S>Imp.FISC 2</SCRTEXT_S>
+     <SCRTEXT_M>Imp. provv. FISC 2</SCRTEXT_M>
+     <SCRTEXT_L>Importo provv. FISC 2</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

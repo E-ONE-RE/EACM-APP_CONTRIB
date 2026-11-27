@@ -6,10 +6,10 @@
     <ROLLNAME>/EACM/ZPMAT</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/KOEIN</DOMNAME>
-    <HEADLEN>14</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>14</SCRLEN2>
-    <SCRLEN3>14</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Matured Amount</DDTEXT>
     <REPTEXT>Matured Am</REPTEXT>
     <SCRTEXT_S>Matured Am</SCRTEXT_S>
@@ -25,11 +25,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Importo Maturato</DDTEXT>
-     <REPTEXT>Importo Ma</REPTEXT>
-     <SCRTEXT_S>Importo Ma</SCRTEXT_S>
-     <SCRTEXT_M>Importo Maturat</SCRTEXT_M>
-     <SCRTEXT_L>Importo Maturato</SCRTEXT_L>
+     <DDTEXT>Importo maturato</DDTEXT>
+     <REPTEXT>Importo maturato</REPTEXT>
+     <SCRTEXT_S>Mat.</SCRTEXT_S>
+     <SCRTEXT_M>Imp. maturato</SCRTEXT_M>
+     <SCRTEXT_L>Importo maturato</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

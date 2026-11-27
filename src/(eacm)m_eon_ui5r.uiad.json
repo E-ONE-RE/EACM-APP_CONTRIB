@@ -1,7 +1,7 @@
 {
   "formatVersion": "2",
   "header": {
-    "description": "Enasarco on-line",
+    "description": "{{appDescription}}",
     "originalLanguage": "en",
     "abapLanguageVersion": "cloudDevelopment"
   },
@@ -11,11 +11,11 @@
     "targetMappingTitle": "Enasarco on-line"
   },
   "ui5AppDetails": {
-    "appId": "eacm.eon_file"
+    "appId": "eacm.eon"
   },
   "navigation": {
     "targetMappingId": "/EACM/M_EON_UI5R_TM",
-    "semanticObject": "ZEACM_EON_FILE",
+    "semanticObject": "ZEACM_EON",
     "action": "manage",
     "desktop": true,
     "tablet": true,

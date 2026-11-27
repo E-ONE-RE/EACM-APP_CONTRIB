@@ -6,10 +6,10 @@
     <ROLLNAME>/EACM/ZFISC_TR2</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/KOEIN</DOMNAME>
-    <HEADLEN>15</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>15</SCRLEN2>
-    <SCRLEN3>15</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Transfer FISC 2</DDTEXT>
     <REPTEXT>Transfer F</REPTEXT>
     <SCRTEXT_S>Transfer F</SCRTEXT_S>
@@ -25,11 +25,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>FISC Trasferimento 2</DDTEXT>
-     <REPTEXT>FISC Trasf</REPTEXT>
-     <SCRTEXT_S>FISC Trasf</SCRTEXT_S>
-     <SCRTEXT_M>FISC Trasferime</SCRTEXT_M>
-     <SCRTEXT_L>FISC Trasferimento 2</SCRTEXT_L>
+     <DDTEXT>Contributo FISC 2</DDTEXT>
+     <REPTEXT>Contributo FISC 2</REPTEXT>
+     <SCRTEXT_S>Contr.F.2</SCRTEXT_S>
+     <SCRTEXT_M>Contributo FISC 2</SCRTEXT_M>
+     <SCRTEXT_L>Contributo FISC 2</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

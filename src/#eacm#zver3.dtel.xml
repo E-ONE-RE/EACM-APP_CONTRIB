@@ -6,15 +6,15 @@
     <ROLLNAME>/EACM/ZVER3</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/KOEIN</DOMNAME>
-    <HEADLEN>13</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>13</SCRLEN2>
-    <SCRLEN3>13</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Paid Amount 3</DDTEXT>
-    <REPTEXT>Paid Amoun</REPTEXT>
-    <SCRTEXT_S>Paid Amoun</SCRTEXT_S>
-    <SCRTEXT_M>Paid Amount 3</SCRTEXT_M>
-    <SCRTEXT_L>Paid Amount 3</SCRTEXT_L>
+    <REPTEXT>Paid Amount3</REPTEXT>
+    <SCRTEXT_S>Paid Am.3</SCRTEXT_S>
+    <SCRTEXT_M>Qu3 Paid Amount</SCRTEXT_M>
+    <SCRTEXT_L>Quar3 Paid Amount</SCRTEXT_L>
     <DTELMASTER>E</DTELMASTER>
     <REFKIND>D</REFKIND>
     <ABAP_LANGUAGE_VERSION>5</ABAP_LANGUAGE_VERSION>
@@ -25,11 +25,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Importo Versato 3</DDTEXT>
-     <REPTEXT>Importo Ve</REPTEXT>
-     <SCRTEXT_S>Importo Ve</SCRTEXT_S>
-     <SCRTEXT_M>Importo Versato</SCRTEXT_M>
-     <SCRTEXT_L>Importo Versato 3</SCRTEXT_L>
+     <DDTEXT>Importo pagato T3</DDTEXT>
+     <REPTEXT>Importo pagato T3</REPTEXT>
+     <SCRTEXT_S>Pag. T3</SCRTEXT_S>
+     <SCRTEXT_M>Imp. pagato T3</SCRTEXT_M>
+     <SCRTEXT_L>Importo pagato T3</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

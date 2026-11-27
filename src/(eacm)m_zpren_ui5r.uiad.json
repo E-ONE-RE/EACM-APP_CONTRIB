@@ -1,8 +1,8 @@
 {
   "formatVersion": "2",
   "header": {
-    "description": "{{appDescription}}",
-    "originalLanguage": "en",
+    "description": "Enasarco",
+    "originalLanguage": "it",
     "abapLanguageVersion": "cloudDevelopment"
   },
   "generalInformation": {
@@ -14,8 +14,8 @@
     "appId": "eacm.zpren"
   },
   "navigation": {
-    "targetMappingId": "UI5R_5EB78813DE327B65449AE61FDC100570A16140C4_TM",
-    "semanticObject": "ZEACM_ZPREN",
+    "targetMappingId": "/EACM/M_ZPREN_UI5R_TM",
+    "semanticObject": "ZEACM_APP_CONTRIB",
     "action": "manage",
     "desktop": true,
     "tablet": true,
@@ -23,11 +23,12 @@
   },
   "tiles": [
     {
-      "id": "UI5R_5EB78813DE327B65449AE61FDC100570A16140C4_AL",
+      "id": "/EACM/M_ZPREN_UI5R_AL",
       "tileType": "static",
       "isDefault": true,
       "standard": {
-        "title": "Enasarco"
+        "title": "Enasarco",
+        "subtitle": "ZPREN"
       }
     }
   ]

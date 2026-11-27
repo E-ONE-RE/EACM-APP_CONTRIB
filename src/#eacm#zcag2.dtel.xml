@@ -6,15 +6,15 @@
     <ROLLNAME>/EACM/ZCAG2</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/KOEIN</DOMNAME>
-    <HEADLEN>13</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>13</SCRLEN2>
-    <SCRLEN3>13</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Agent Share 2</DDTEXT>
-    <REPTEXT>Agent Shar</REPTEXT>
-    <SCRTEXT_S>Agent Shar</SCRTEXT_S>
-    <SCRTEXT_M>Agent Share 2</SCRTEXT_M>
-    <SCRTEXT_L>Agent Share 2</SCRTEXT_L>
+    <REPTEXT>Agent Sh 2</REPTEXT>
+    <SCRTEXT_S>Agent Sh 2</SCRTEXT_S>
+    <SCRTEXT_M>Qu2 Agent Share</SCRTEXT_M>
+    <SCRTEXT_L>Quar2 Agent Share</SCRTEXT_L>
     <DTELMASTER>E</DTELMASTER>
     <REFKIND>D</REFKIND>
     <ABAP_LANGUAGE_VERSION>5</ABAP_LANGUAGE_VERSION>
@@ -25,11 +25,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Quota Agente 2</DDTEXT>
-     <REPTEXT>Quota Agen</REPTEXT>
-     <SCRTEXT_S>Quota Agen</SCRTEXT_S>
-     <SCRTEXT_M>Quota Agente 2</SCRTEXT_M>
-     <SCRTEXT_L>Quota Agente 2</SCRTEXT_L>
+     <DDTEXT>Quota agente T2</DDTEXT>
+     <REPTEXT>Quota agente T2</REPTEXT>
+     <SCRTEXT_S>Q.ag. T2</SCRTEXT_S>
+     <SCRTEXT_M>Quota ag. T2</SCRTEXT_M>
+     <SCRTEXT_L>Quota agente T2</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

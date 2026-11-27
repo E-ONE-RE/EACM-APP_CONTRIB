@@ -1,0 +1,254 @@
+@Metadata.layer: #CORE
+@UI.headerInfo.title.type: #STANDARD
+@UI.headerInfo.title.value: 'Bukrs'
+@UI.headerInfo.description.type: #STANDARD
+@UI.headerInfo.description.value: 'Bukrs'
+annotate view /EACM/C_ZPSTATO with
+{
+  @UI.facet: [ {
+    label: 'General Information', 
+    id: 'GeneralInfo', 
+    purpose: #STANDARD, 
+    position: 10 , 
+    type: #IDENTIFICATION_REFERENCE
+  } ]
+  @UI.identification: [ {
+    position: 10 
+  } ]
+  @UI.lineItem: [ {
+    position: 10 
+  } ]
+  @UI.selectionField: [ {
+    position: 10 
+  } ]
+  Bukrs;
+  
+  @UI.identification: [ {
+    position: 20 
+  } ]
+  @UI.lineItem: [ {
+    position: 20 
+  } ]
+  @UI.selectionField: [ {
+    position: 20 
+  } ]
+  Gjahr;
+  
+  @UI.identification: [ {
+    position: 30 
+  } ]
+  @UI.lineItem: [ {
+    position: 30 
+  } ]
+  @UI.selectionField: [ {
+    position: 30 
+  } ]
+  Lifnr;
+  
+  @EndUserText.label: 'Monat'
+  @UI.identification: [ {
+    position: 40 , 
+    label: 'Monat'
+  } ]
+  @UI.lineItem: [ {
+    position: 40 , 
+    label: 'Monat'
+  } ]
+  @UI.selectionField: [ {
+    position: 40 
+  } ]
+  Monat;
+  
+  @EndUserText.label: 'Status'
+  @UI.identification: [ {
+    position: 50 , 
+    label: 'Status'
+  } ]
+  @UI.lineItem: [ {
+    position: 50 , 
+    label: 'Status'
+  } ]
+  @UI.selectionField: [ {
+    position: 50 
+  } ]
+  Status;
+  
+  @UI.identification: [ {
+    position: 60 
+  } ]
+  @UI.lineItem: [ {
+    position: 60 
+  } ]
+  @UI.selectionField: [ {
+    position: 60 
+  } ]
+  Bldat;
+  
+  @UI.identification: [ {
+    position: 70 
+  } ]
+  @UI.lineItem: [ {
+    position: 70 
+  } ]
+  @UI.selectionField: [ {
+    position: 70 
+  } ]
+  Budat;
+  
+  @UI.identification: [ {
+    position: 80 
+  } ]
+  Blart;
+  
+  @UI.identification: [ {
+    position: 90 
+  } ]
+  Ztpag;
+  
+  @EndUserText.label: 'PaFratt'
+  @UI.identification: [ {
+    position: 100 , 
+    label: 'PaFratt'
+  } ]
+  PaFratt;
+  
+  @EndUserText.label: 'PZuonr'
+  @UI.identification: [ {
+    position: 110 , 
+    label: 'PZuonr'
+  } ]
+  PZuonr;
+  
+  @UI.identification: [ {
+    position: 120 
+  } ]
+
+  Kokrs;
+  
+  @EndUserText.label: 'Test'
+  @UI.identification: [ {
+    position: 130 , 
+    label: 'PaTest'
+  } ]
+  PaTest;
+  
+  @UI.identification: [ {
+    position: 140 
+  } ]
+  @UI.lineItem: [ {
+    position: 140 
+  } ]
+  @UI.selectionField: [ {
+    position: 140 
+  } ]
+  PostZcdaz;
+  
+  @EndUserText.label: 'PeriodType'
+  PeriodType;
+  
+  @EndUserText.label: 'PeriodNo'
+  @UI.identification: [ {
+    position: 160 , 
+    label: 'PeriodNo'
+  } ]
+  @UI.lineItem: [ {
+    position: 160 , 
+    label: 'PeriodNo'
+  } ]
+  @UI.selectionField: [ {
+    position: 160 
+  } ]
+  PeriodNo;
+  
+  @EndUserText.label: 'ZeconField'
+  @UI.identification: [ {
+    position: 170 , 
+    label: 'ZeconField'
+  } ]
+
+  ZeconField;
+  
+  @EndUserText.label: 'Xblnr'
+  @UI.identification: [ {
+    position: 180 , 
+    label: 'Xblnr'
+  } ]
+  @UI.lineItem: [ {
+    position: 180 , 
+    label: 'Xblnr'
+  } ]
+  @UI.selectionField: [ {
+    position: 180 
+  } ]
+  Xblnr;
+  
+  @UI.identification: [ {
+    position: 190 
+  } ]
+  XblnrGjahr;
+  
+  @UI.identification: [ {
+    position: 200 
+  } ]
+  @UI.lineItem: [ {
+    position: 200 
+  } ]
+  @UI.selectionField: [ {
+    position: 200 
+  } ]
+  Belnr;
+  
+  @UI.identification: [ {
+    position: 210 
+  } ]
+  @UI.lineItem: [ {
+    position: 210 
+  } ]
+  @UI.selectionField: [ {
+    position: 210 
+  } ]
+  BelnrGjahr;
+  
+  @UI.identification: [ {
+    position: 220 
+  } ]
+  @UI.selectionField: [ {
+    position: 220 
+  } ]
+  CreatedBy;
+  
+  @UI.identification: [ {
+    position: 230 
+  } ]
+  @UI.selectionField: [ {
+    position: 230 
+  } ]
+  CreatedAt;
+  
+  @UI.identification: [ {
+    position: 240 
+  } ]
+
+  @UI.selectionField: [ {
+    position: 240 
+  } ]
+  ChangedBy;
+  
+  @UI.identification: [ {
+    position: 250 
+  } ]
+  @UI.selectionField: [ {
+    position: 250 
+  } ]
+  ChangedAt;
+  
+  @EndUserText.label: 'LastMessage'
+  @UI.identification: [ {
+    position: 260 , 
+    label: 'LastMessage'
+  } ]
+  @UI.selectionField: [ {
+    position: 260 
+  } ]
+  LastMessage;
+}

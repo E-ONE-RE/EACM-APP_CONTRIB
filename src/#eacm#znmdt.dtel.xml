@@ -6,10 +6,10 @@
     <ROLLNAME>/EACM/ZNMDT</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/ZNMDT</DOMNAME>
-    <HEADLEN>07</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>12</SCRLEN2>
-    <SCRLEN3>20</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Client number</DDTEXT>
     <REPTEXT>C.mandt</REPTEXT>
     <SCRTEXT_S>Client n.</SCRTEXT_S>
@@ -25,11 +25,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Codice mandato</DDTEXT>
-     <REPTEXT>C.mandt</REPTEXT>
-     <SCRTEXT_S>C. mandato</SCRTEXT_S>
-     <SCRTEXT_M>Cod. mandato</SCRTEXT_M>
-     <SCRTEXT_L>Codice mandato</SCRTEXT_L>
+     <DDTEXT>Numero mandante</DDTEXT>
+     <REPTEXT>Mandante</REPTEXT>
+     <SCRTEXT_S>N.mand.</SCRTEXT_S>
+     <SCRTEXT_M>N. mandante</SCRTEXT_M>
+     <SCRTEXT_L>Numero mandante</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

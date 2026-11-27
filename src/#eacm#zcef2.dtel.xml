@@ -6,15 +6,15 @@
     <ROLLNAME>/EACM/ZCEF2</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/KOEIN</DOMNAME>
-    <HEADLEN>18</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>15</SCRLEN2>
-    <SCRLEN3>18</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Effective Amount 2</DDTEXT>
-    <REPTEXT>Effective</REPTEXT>
-    <SCRTEXT_S>Effective</SCRTEXT_S>
-    <SCRTEXT_M>Effective Amoun</SCRTEXT_M>
-    <SCRTEXT_L>Effective Amount 2</SCRTEXT_L>
+    <REPTEXT>Effective2</REPTEXT>
+    <SCRTEXT_S>Effective2</SCRTEXT_S>
+    <SCRTEXT_M>Qu2 Effect. Amount</SCRTEXT_M>
+    <SCRTEXT_L>Quar2 Effective Amount</SCRTEXT_L>
     <DTELMASTER>E</DTELMASTER>
     <REFKIND>D</REFKIND>
     <ABAP_LANGUAGE_VERSION>5</ABAP_LANGUAGE_VERSION>
@@ -25,11 +25,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Importo Effettivo 2</DDTEXT>
-     <REPTEXT>Importo Ef</REPTEXT>
-     <SCRTEXT_S>Importo Ef</SCRTEXT_S>
-     <SCRTEXT_M>Importo Effetti</SCRTEXT_M>
-     <SCRTEXT_L>Importo Effettivo 2</SCRTEXT_L>
+     <DDTEXT>Importo effettivo T2</DDTEXT>
+     <REPTEXT>Importo effettivo T2</REPTEXT>
+     <SCRTEXT_S>Eff. T2</SCRTEXT_S>
+     <SCRTEXT_M>Imp. effettivo T2</SCRTEXT_M>
+     <SCRTEXT_L>Importo effettivo T2</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

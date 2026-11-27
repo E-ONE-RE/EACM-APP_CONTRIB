@@ -6,15 +6,15 @@
     <ROLLNAME>/EACM/ZIMPRV</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/KOEIN</DOMNAME>
-    <HEADLEN>14</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>14</SCRLEN2>
-    <SCRLEN3>14</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Revenue Amount</DDTEXT>
-    <REPTEXT>Revenue Am</REPTEXT>
-    <SCRTEXT_S>Revenue Am</SCRTEXT_S>
-    <SCRTEXT_M>Revenue Amount</SCRTEXT_M>
-    <SCRTEXT_L>Revenue Amount</SCRTEXT_L>
+    <REPTEXT>Commissions amount</REPTEXT>
+    <SCRTEXT_S>Commission</SCRTEXT_S>
+    <SCRTEXT_M>Commissions amount</SCRTEXT_M>
+    <SCRTEXT_L>Commissions amount</SCRTEXT_L>
     <DTELMASTER>E</DTELMASTER>
     <REFKIND>D</REFKIND>
     <ABAP_LANGUAGE_VERSION>5</ABAP_LANGUAGE_VERSION>
@@ -25,11 +25,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Importo Ricavo</DDTEXT>
-     <REPTEXT>Importo Ri</REPTEXT>
-     <SCRTEXT_S>Importo Ri</SCRTEXT_S>
-     <SCRTEXT_M>Importo Ricavo</SCRTEXT_M>
-     <SCRTEXT_L>Importo Ricavo</SCRTEXT_L>
+     <DDTEXT>Importo ricavo</DDTEXT>
+     <REPTEXT>Provvigioni</REPTEXT>
+     <SCRTEXT_S>Provvigion</SCRTEXT_S>
+     <SCRTEXT_M>Importo provvigioni</SCRTEXT_M>
+     <SCRTEXT_L>Importo provvigioni</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

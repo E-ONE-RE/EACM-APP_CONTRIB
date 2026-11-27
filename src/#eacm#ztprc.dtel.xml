@@ -6,15 +6,15 @@
     <ROLLNAME>/EACM/ZTPRC</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/CHAR4</DOMNAME>
-    <HEADLEN>15</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>15</SCRLEN2>
-    <SCRLEN3>15</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Processing Type</DDTEXT>
     <REPTEXT>Processing</REPTEXT>
     <SCRTEXT_S>Processing</SCRTEXT_S>
-    <SCRTEXT_M>Processing Type</SCRTEXT_M>
-    <SCRTEXT_L>Processing Type</SCRTEXT_L>
+    <SCRTEXT_M>Processing Status</SCRTEXT_M>
+    <SCRTEXT_L>Processing Status</SCRTEXT_L>
     <DTELMASTER>E</DTELMASTER>
     <REFKIND>D</REFKIND>
     <ABAP_LANGUAGE_VERSION>5</ABAP_LANGUAGE_VERSION>
@@ -25,11 +25,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Tipo Elaborazione</DDTEXT>
-     <REPTEXT>Tipo Elabo</REPTEXT>
-     <SCRTEXT_S>Tipo Elabo</SCRTEXT_S>
-     <SCRTEXT_M>Tipo Elaborazio</SCRTEXT_M>
-     <SCRTEXT_L>Tipo Elaborazione</SCRTEXT_L>
+     <DDTEXT>Tipo elaborazione</DDTEXT>
+     <REPTEXT>Tipo elaborazione</REPTEXT>
+     <SCRTEXT_S>Elaboraz.</SCRTEXT_S>
+     <SCRTEXT_M>Stato elaborazione</SCRTEXT_M>
+     <SCRTEXT_L>Stato elaborazione</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

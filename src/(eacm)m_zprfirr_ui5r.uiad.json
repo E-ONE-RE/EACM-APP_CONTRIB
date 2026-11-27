@@ -14,7 +14,7 @@
     "appId": "eacm.zprfirr"
   },
   "navigation": {
-    "targetMappingId": "UI5R_93AA46C1A28CF9586EE535CF59647E303B82C3C9_TM",
+    "targetMappingId": "/EACM/M_ZPRFIRR_UI5R_TM",
     "semanticObject": "ZEACM_ZPRFIRR",
     "action": "manage",
     "desktop": true,
@@ -23,7 +23,7 @@
   },
   "tiles": [
     {
-      "id": "UI5R_93AA46C1A28CF9586EE535CF59647E303B82C3C9_AL",
+      "id": "/EACM/M_ZPRFIRR_UI5R_AL",
       "tileType": "static",
       "isDefault": true,
       "standard": {

@@ -16,180 +16,376 @@ CLASS LHC_/EACM/R_ZPREN DEFINITION INHERITING FROM CL_ABAP_BEHAVIOR_HANDLER.
 *      RESULT result.
 ENDCLASS.
 
+CLASS lsc_/EACM/R_ZPREN DEFINITION INHERITING FROM CL_ABAP_BEHAVIOR_SAVER.
+  PROTECTED SECTION.
+    METHODS save_modified REDEFINITION.
+ENDCLASS.
+
 CLASS LHC_/EACM/R_ZPREN IMPLEMENTATION.
   METHOD GET_GLOBAL_AUTHORIZATIONS.
   ENDMETHOD.
 
   METHOD PostEnasarco.
 
-    DATA lv_success_count TYPE i.
-    DATA lv_error_count   TYPE i.
-    DATA lv_info_text     TYPE string.
-    DATA lt_post_update TYPE TABLE FOR UPDATE /EACM/R_ZPREN.
+    DATA lv_enqueued_total TYPE i.
+    DATA lv_schedule_job TYPE abap_bool.
     data w_kokrs type kokrs.
 
-    LOOP AT keys ASSIGNING FIELD-SYMBOL(<ls_key>).
-      DATA(lv_document_date) = COND d(
-        WHEN <ls_key>-%param-DocumentDate IS NOT INITIAL
-        THEN <ls_key>-%param-DocumentDate
+    /eacm/cl_eacm_posting_request=>clear_pending( ).
+
+    LOOP AT keys ASSIGNING FIELD-SYMBOL(<ls_enqueue_key>).
+      DATA(lv_enqueue_document_date) = COND d(
+        WHEN <ls_enqueue_key>-%param-DocumentDate IS NOT INITIAL
+        THEN <ls_enqueue_key>-%param-DocumentDate
         ELSE cl_abap_context_info=>get_system_date( ) ).
 
-      DATA(lv_posting_date) = COND d(
-        WHEN <ls_key>-%param-PostingDate IS NOT INITIAL
-        THEN <ls_key>-%param-PostingDate
+      DATA(lv_enqueue_posting_date) = COND d(
+        WHEN <ls_enqueue_key>-%param-PostingDate IS NOT INITIAL
+        THEN <ls_enqueue_key>-%param-PostingDate
         ELSE cl_abap_context_info=>get_system_date( ) ).
 
-      DATA(lv_blart) = COND blart(
-        WHEN <ls_key>-%param-AccountingDocumentType IS NOT INITIAL
-        THEN <ls_key>-%param-AccountingDocumentType
+      DATA(lv_enqueue_blart) = COND blart(
+        WHEN <ls_enqueue_key>-%param-AccountingDocumentType IS NOT INITIAL
+        THEN <ls_enqueue_key>-%param-AccountingDocumentType
         ELSE 'SA' ).
 
-    select single kokrs  from /eacm/t001
-        where bukrs = @<ls_key>-%param-Bukrs
-        into @w_kokrs .
-
+      SELECT SINGLE kokrs
+        FROM /eacm/t001
+        WHERE bukrs = @<ls_enqueue_key>-%param-Bukrs
+        INTO @w_kokrs.
 
       TRY.
-          DATA(lo_job) = NEW /eacm/cl_eacm_posting_job( ).
-          DATA(lt_result) = lo_job->run(
+          DATA(lv_enqueued_count) = /eacm/cl_eacm_posting_request=>enqueue(
             VALUE /eacm/cl_eacm_zpren_posting_tm=>ty_selection(
-              bukrs    = <ls_key>-%param-Bukrs
-              bldat    = lv_document_date
-              budat    = lv_posting_date
-              blart    = lv_blart
-              zcdaz    = <ls_key>-%param-Zcdaz
-              ztpag    = <ls_key>-%param-Ztpag
-              pa_fratt = <ls_key>-%param-AssignmentRule
-              p_zuonr  = <ls_key>-%param-AssignmentReference
+              bukrs    = <ls_enqueue_key>-%param-Bukrs
+              bldat    = lv_enqueue_document_date
+              budat    = lv_enqueue_posting_date
+              blart    = lv_enqueue_blart
+              zcdaz    = <ls_enqueue_key>-%param-Zcdaz
+              ztpag    = <ls_enqueue_key>-%param-Ztpag
+              pa_fratt = <ls_enqueue_key>-%param-AssignmentRule
+              p_zuonr  = <ls_enqueue_key>-%param-AssignmentReference
               kokrs    = w_kokrs
-              pa_test  = <ls_key>-%param-PaTest ) ).
+              pa_test  = <ls_enqueue_key>-%param-PaTest ) ).
 
-          READ TABLE lt_result INTO DATA(ls_error_result)
-            WITH KEY success = abap_false.
-
-          IF sy-subrc = 0.
-            lv_error_count += 1.
+          IF lv_enqueued_count > 0.
+            lv_enqueued_total += lv_enqueued_count.
+            lv_schedule_job = abap_true.
 
             APPEND VALUE #(
               %msg = new_message_with_text(
-                       severity = if_abap_behv_message=>severity-error
-                       text     = ls_error_result-message_text ) ) TO reported-/eacm/rzpren.
-
-            LOOP AT ls_error_result-message_details INTO DATA(lv_message_detail).
-              APPEND VALUE #(
-                %msg = new_message_with_text(
-                         severity = if_abap_behv_message=>severity-error
-                         text     = lv_message_detail ) ) TO reported-/eacm/rzpren.
-            ENDLOOP.
-
-            CONTINUE.
+                       severity = if_abap_behv_message=>severity-information
+                       text     = |Richieste ENASARCO accodate: { lv_enqueued_count }| ) )
+              TO reported-/eacm/rzpren.
+          ELSE.
+            APPEND VALUE #(
+              %msg = new_message_with_text(
+                       severity = if_abap_behv_message=>severity-information
+                       text     = 'Nessuna richiesta ENASARCO accodata: periodo gia contabilizzato o gia in elaborazione.' ) )
+              TO reported-/eacm/rzpren.
           ENDIF.
 
-          IF <ls_key>-%param-PaTest <> abap_true.
-            LOOP AT lt_result ASSIGNING FIELD-SYMBOL(<ls_post_result>) WHERE success = abap_true.
-              DATA ls_post_update LIKE LINE OF lt_post_update.
-              DATA lv_zecon_field TYPE string.
-
-              ls_post_update-Bukrs = <ls_post_result>-bukrs.
-              ls_post_update-Gjahr = <ls_post_result>-gjahr.
-              ls_post_update-Lifnr = <ls_post_result>-lifnr.
-              ls_post_update-Zcdaz = <ls_post_result>-zcdaz.
-              SELECT single name1 from /eacm/zpraa
-              WHERE zcdaz = @ls_post_update-Zcdaz
-              into @ls_post_update-name1.
-
-              IF <ls_post_result>-period_id IS NOT INITIAL.
-                lv_zecon_field = |Zecon{ <ls_post_result>-period_id }|.
-              ELSE.
-                lv_zecon_field = |Zecon{ <ls_post_result>-period_num }|.
-              ENDIF.
-
-              ASSIGN COMPONENT lv_zecon_field OF STRUCTURE ls_post_update TO FIELD-SYMBOL(<lv_zecon>).
-              ASSIGN COMPONENT lv_zecon_field OF STRUCTURE ls_post_update-%control TO FIELD-SYMBOL(<lv_zecon_control>).
-
-              IF <lv_zecon> IS ASSIGNED AND <lv_zecon_control> IS ASSIGNED.
-                <lv_zecon> = 'C'.
-                <lv_zecon_control> = if_abap_behv=>mk-on.
-                APPEND ls_post_update TO lt_post_update.
-              ENDIF.
-            ENDLOOP.
-          ENDIF.
-
-          lv_success_count += lines( lt_result ).
-
-          DATA(lv_success_text) = COND string(
-            WHEN line_exists( lt_result[ 1 ] )
-            THEN lt_result[ 1 ]-message_text
-*            ELSE 'Contabilizzazione completata' ).
-            ELSE ' ' ).
-        if lv_success_text ne ' '.
-          APPEND VALUE #(
-            %msg = new_message_with_text(
-                     severity = if_abap_behv_message=>severity-information
-                     text     = lv_success_text ) ) TO reported-/eacm/rzpren.
-        else.
-*'Contabilizzazione completata'
-                APPEND VALUE #(
-                  %msg = new_message(
-                           id       = '/EACM/MSG_CONTRIB'
-                           number   = '001'
-                           severity = if_abap_behv_message=>severity-information )
-                ) TO reported-/eacm/rzpren.
-        endif.
-        CATCH /eacm/cx_eacm_posting INTO DATA(lx_posting).
-          lv_error_count += 1.
-
+        CATCH /eacm/cx_eacm_posting INTO DATA(lx_enqueue).
           APPEND VALUE #(
             %msg = new_message_with_text(
                      severity = if_abap_behv_message=>severity-error
-                     text     = lx_posting->mv_text ) ) TO reported-/eacm/rzpren.
-
-        CATCH cx_http_dest_provider_error INTO DATA(lx_dest).
-          lv_error_count += 1.
-
-          APPEND VALUE #(
-            %msg = new_message_with_text(
-                     severity = if_abap_behv_message=>severity-error
-                     text     = lx_dest->get_text( ) ) ) TO reported-/eacm/rzpren.
-
-        CATCH cx_web_http_client_error INTO DATA(lx_http).
-          lv_error_count += 1.
-
-          APPEND VALUE #(
-            %msg = new_message_with_text(
-                     severity = if_abap_behv_message=>severity-error
-                     text     = lx_http->get_text( ) ) ) TO reported-/eacm/rzpren.
+                     text     = lx_enqueue->mv_text ) )
+            TO reported-/eacm/rzpren.
       ENDTRY.
     ENDLOOP.
 
-    IF lt_post_update IS NOT INITIAL.
-      MODIFY ENTITIES OF /EACM/R_ZPREN IN LOCAL MODE
-        ENTITY /eacm/rZpren
-        UPDATE FROM lt_post_update
-        FAILED DATA(lt_failed_post_update)
-        REPORTED DATA(lt_reported_post_update).
+    IF lv_schedule_job = abap_true.
+      APPEND VALUE #(
+        %msg = new_message_with_text(
+                 severity = if_abap_behv_message=>severity-information
+                 text     = |Application Job ENASARCO pianificato tra 30 secondi al salvataggio. Richieste totali: { lv_enqueued_total }| ) )
+        TO reported-/eacm/rzpren.
+    ENDIF.
 
-      APPEND LINES OF lt_reported_post_update-/eacm/rzpren TO reported-/eacm/rzpren.
-
-      IF lt_failed_post_update-/eacm/rzpren IS NOT INITIAL.
-        lv_error_count += lines( lt_failed_post_update-/eacm/rzpren ).
+    RETURN.
+*   Vecchia contabilizzazione sincrona disattivata:
+*   il pulsante ora accoda /EACM/ZPSTATO e schedula /EACM/APJT_ENAS_POST.
+*
+*    LOOP AT keys ASSIGNING FIELD-SYMBOL(<ls_key>).
+*      DATA(lv_document_date) = COND d(
+*        WHEN <ls_key>-%param-DocumentDate IS NOT INITIAL
+*        THEN <ls_key>-%param-DocumentDate
+*        ELSE cl_abap_context_info=>get_system_date( ) ).
+*
+*      DATA(lv_posting_date) = COND d(
+*        WHEN <ls_key>-%param-PostingDate IS NOT INITIAL
+*        THEN <ls_key>-%param-PostingDate
+*        ELSE cl_abap_context_info=>get_system_date( ) ).
+*
+*      DATA(lv_blart) = COND blart(
+*        WHEN <ls_key>-%param-AccountingDocumentType IS NOT INITIAL
+*        THEN <ls_key>-%param-AccountingDocumentType
+*        ELSE 'SA' ).
+*
+*    select single kokrs  from /eacm/t001
+*        where bukrs = @<ls_key>-%param-Bukrs
+*        into @w_kokrs .
+*
+*
+*      TRY.
+*          DATA(lo_job) = NEW /eacm/cl_eacm_posting_job( ).
+*          DATA(lt_result) = lo_job->run(
+*            VALUE /eacm/cl_eacm_zpren_posting_tm=>ty_selection(
+*              bukrs    = <ls_key>-%param-Bukrs
+*              bldat    = lv_document_date
+*              budat    = lv_posting_date
+*              blart    = lv_blart
+*              zcdaz    = <ls_key>-%param-Zcdaz
+*              ztpag    = <ls_key>-%param-Ztpag
+*              pa_fratt = <ls_key>-%param-AssignmentRule
+*              p_zuonr  = <ls_key>-%param-AssignmentReference
+*              kokrs    = w_kokrs
+*              pa_test  = <ls_key>-%param-PaTest ) ).
+*
+*          LOOP AT lt_result ASSIGNING FIELD-SYMBOL(<ls_error_result>) WHERE success = abap_false.
+*            lv_error_count += 1.
+*
+*            APPEND VALUE #(
+*              %msg = new_message_with_text(
+*                       severity = if_abap_behv_message=>severity-error
+*                       text     = <ls_error_result>-message_text ) ) TO reported-/eacm/rzpren.
+*
+*            LOOP AT <ls_error_result>-message_details INTO DATA(lv_message_detail).
+*              APPEND VALUE #(
+*                %msg = new_message_with_text(
+*                         severity = if_abap_behv_message=>severity-error
+*                         text     = lv_message_detail ) ) TO reported-/eacm/rzpren.
+*            ENDLOOP.
+*          ENDLOOP.
+*
+*          IF <ls_key>-%param-PaTest <> abap_true.
+*            LOOP AT lt_result ASSIGNING FIELD-SYMBOL(<ls_post_result>) WHERE success = abap_true.
+*              DATA ls_post_update LIKE LINE OF lt_post_update.
+*              DATA lv_zecon_field TYPE string.
+*
+*              ls_post_update-Bukrs = <ls_post_result>-bukrs.
+*              ls_post_update-Gjahr = <ls_post_result>-gjahr.
+*              ls_post_update-Lifnr = <ls_post_result>-lifnr.
+*              ls_post_update-Zcdaz = <ls_post_result>-zcdaz.
+*              SELECT single name1 from /eacm/zpraa
+*              WHERE zcdaz = @ls_post_update-Zcdaz
+*              into @ls_post_update-name1.
+*
+*              IF <ls_post_result>-period_id IS NOT INITIAL.
+*                lv_zecon_field = |Zecon{ <ls_post_result>-period_id }|.
+*              ELSE.
+*                lv_zecon_field = |Zecon{ <ls_post_result>-period_num }|.
+*              ENDIF.
+*
+*              ASSIGN COMPONENT lv_zecon_field OF STRUCTURE ls_post_update TO FIELD-SYMBOL(<lv_zecon>).
+*              IF sy-subrc = 0.
+*                ASSIGN COMPONENT lv_zecon_field OF STRUCTURE ls_post_update-%control TO FIELD-SYMBOL(<lv_zecon_control>).
+*                IF sy-subrc = 0.
+*                  <lv_zecon> = 'C'.
+*                  <lv_zecon_control> = if_abap_behv=>mk-on.
+*                  APPEND ls_post_update TO lt_post_update.
+*                ENDIF.
+*              ENDIF.
+*            ENDLOOP.
+*
+*            READ TABLE lt_result ASSIGNING FIELD-SYMBOL(<ls_success_result>) WITH KEY success = abap_true.
+*            IF sy-subrc = 0.
+*              lv_zelfi = lv_document_date(6).
+*
+*              SELECT SINGLE *
+*                FROM /eacm/zpr23
+*                WHERE bukrs = @<ls_key>-%param-Bukrs
+*                  AND zcimp = 'S'
+*                  AND zccon = 'S'
+*                  AND zelfi <= @lv_zelfi
+*                INTO @DATA(ls_current_zpr23).
+*
+*              IF sy-subrc = 0.
+*                DATA(lv_zecon_db_field) = COND string(
+*                  WHEN <ls_success_result>-period_id IS NOT INITIAL
+*                  THEN |ZECON_{ <ls_success_result>-period_id }|
+*                  ELSE |ZECON{ <ls_success_result>-period_num }| ).
+*                DATA(lv_zecef_db_field) = COND string(
+*                  WHEN <ls_success_result>-period_id IS NOT INITIAL
+*                  THEN |ZECEF_{ <ls_success_result>-period_id }|
+*                  ELSE |ZECEF{ <ls_success_result>-period_num }| ).
+*
+*                READ TABLE lt_zpr23_status_check TRANSPORTING NO FIELDS
+*                  WITH KEY bukrs = ls_current_zpr23-bukrs
+*                           zccon = ls_current_zpr23-zccon
+*                           zcimp = ls_current_zpr23-zcimp
+*                           zelin = ls_current_zpr23-zelin
+*                           zelfi = ls_current_zpr23-zelfi
+*                           zperi = ls_current_zpr23-zperi.
+*
+*                IF sy-subrc <> 0.
+*                  APPEND VALUE ty_zpr23_status_check(
+*                    bukrs       = ls_current_zpr23-bukrs
+*                    zccon       = ls_current_zpr23-zccon
+*                    zcimp       = ls_current_zpr23-zcimp
+*                    zelin       = ls_current_zpr23-zelin
+*                    zelfi       = ls_current_zpr23-zelfi
+*                    zperi       = ls_current_zpr23-zperi
+*                    gjahr       = <ls_success_result>-gjahr
+*                    zecon_field = lv_zecon_db_field
+*                    zecef_field = lv_zecef_db_field ) TO lt_zpr23_status_check.
+*                ENDIF.
+*              ENDIF.
+*            ENDIF.
+*          ENDIF.
+*
+*          lv_success_count += lines( lt_result ).
+*
+*          READ TABLE lt_result INTO DATA(ls_success_message_result) WITH KEY success = abap_true.
+*
+*          DATA(lv_success_text) = COND string(
+*            WHEN sy-subrc = 0
+*            THEN ls_success_message_result-message_text
+*            ELSE 'Contabilizzazione completata' ).
+*            ELSE ' ' ).
+*        if lv_success_text ne ' '.
+*          APPEND VALUE #(
+*            %msg = new_message_with_text(
+*                     severity = if_abap_behv_message=>severity-information
+*                     text     = lv_success_text ) ) TO reported-/eacm/rzpren.
+*        else.
+*'Contabilizzazione completata'
+*                APPEND VALUE #(
+*                  %msg = new_message(
+*                           id       = '/EACM/MSG_CONTRIB'
+*                           number   = '001'
+*                           severity = if_abap_behv_message=>severity-information )
+*                ) TO reported-/eacm/rzpren.
+*        endif.
+*        CATCH /eacm/cx_eacm_posting INTO DATA(lx_posting).
+*          lv_error_count += 1.
+*
+*          APPEND VALUE #(
+*            %msg = new_message_with_text(
+*                     severity = if_abap_behv_message=>severity-error
+*                     text     = lx_posting->mv_text ) ) TO reported-/eacm/rzpren.
+*
+*        CATCH cx_http_dest_provider_error INTO DATA(lx_dest).
+*          lv_error_count += 1.
+*
+*          APPEND VALUE #(
+*            %msg = new_message_with_text(
+*                     severity = if_abap_behv_message=>severity-error
+*                     text     = lx_dest->get_text( ) ) ) TO reported-/eacm/rzpren.
+*
+*        CATCH cx_web_http_client_error INTO DATA(lx_http).
+*          lv_error_count += 1.
+*
+*          APPEND VALUE #(
+*            %msg = new_message_with_text(
+*                     severity = if_abap_behv_message=>severity-error
+*                     text     = lx_http->get_text( ) ) ) TO reported-/eacm/rzpren.
+*      ENDTRY.
+*    ENDLOOP.
+*
+*    IF lt_post_update IS NOT INITIAL.
+*      MODIFY ENTITIES OF /EACM/R_ZPREN IN LOCAL MODE
+*        ENTITY /eacm/rZpren
+*        UPDATE FROM lt_post_update
+*        FAILED DATA(lt_failed_post_update)
+*        REPORTED DATA(lt_reported_post_update).
+*
+*      APPEND LINES OF lt_reported_post_update-/eacm/rzpren TO reported-/eacm/rzpren.
+*
+*      IF lt_failed_post_update-/eacm/rzpren IS NOT INITIAL.
+*        lv_error_count += lines( lt_failed_post_update-/eacm/rzpren ).
 *        APPEND VALUE #(
 *          %msg = new_message_with_text(
 *                   severity = if_abap_behv_message=>severity-error
 *                   text     = |Errore durante aggiornamento flag contabilizzazione: { lines( lt_failed_post_update-/eacm/rzpren ) } record.| ) )
 *          TO reported-/eacm/rzpren.
-
+*
 *"Errore durante aggiornamento flag contabilizzazione: &1  record.
-        APPEND VALUE #(
-          %msg = new_message(
-                   id       = '/EACM/MSG_CONTRIB'
-                   number   = '002'
-                   v1       = lines( lt_failed_post_update-/eacm/rzpren )
-                   severity = if_abap_behv_message=>severity-error )
-        ) TO reported-/eacm/rzpren.
-      ENDIF.
-    ENDIF.
-
+*        APPEND VALUE #(
+*          %msg = new_message(
+*                   id       = '/EACM/MSG_CONTRIB'
+*                   number   = '002'
+*                   v1       = lines( lt_failed_post_update-/eacm/rzpren )
+*                   severity = if_abap_behv_message=>severity-error )
+*        ) TO reported-/eacm/rzpren.
+*        CLEAR lt_zpr23_status_check.
+*      ENDIF.
+*    ENDIF.
+*
+*    DATA lt_zpr23_coco_update TYPE TABLE FOR UPDATE /EACM/I_ZPR23.
+*
+*    LOOP AT lt_zpr23_status_check INTO DATA(ls_zpr23_check).
+*      DATA(lv_no_cont) = abap_false.
+*
+*      SELECT *
+*        FROM /eacm/zpren
+*        WHERE bukrs = @ls_zpr23_check-bukrs
+*          AND gjahr = @ls_zpr23_check-gjahr
+*        INTO TABLE @DATA(lt_zpren_status).
+*
+*      LOOP AT lt_zpren_status ASSIGNING FIELD-SYMBOL(<ls_zpren_status>).
+*        READ TABLE lt_post_update TRANSPORTING NO FIELDS
+*          WITH KEY Bukrs = <ls_zpren_status>-bukrs
+*                   Gjahr = <ls_zpren_status>-gjahr
+*                   Lifnr = <ls_zpren_status>-lifnr
+*                   Zcdaz = <ls_zpren_status>-zcdaz.
+*
+*        IF sy-subrc = 0.
+*          ASSIGN COMPONENT ls_zpr23_check-zecon_field OF STRUCTURE <ls_zpren_status> TO FIELD-SYMBOL(<lv_posted_zecon>).
+*          IF sy-subrc = 0.
+*            <lv_posted_zecon> = 'C'.
+*          ENDIF.
+*        ENDIF.
+*
+*        ASSIGN COMPONENT ls_zpr23_check-zecon_field OF STRUCTURE <ls_zpren_status> TO FIELD-SYMBOL(<lv_status_zecon>).
+*        IF sy-subrc <> 0.
+*          CONTINUE.
+*        ENDIF.
+*
+*        ASSIGN COMPONENT ls_zpr23_check-zecef_field OF STRUCTURE <ls_zpren_status> TO FIELD-SYMBOL(<lv_status_zecef>).
+*        IF sy-subrc <> 0.
+*          CONTINUE.
+*        ENDIF.
+*
+*        IF <lv_status_zecon> IS INITIAL
+*        AND <lv_status_zecef> <> 0.
+*          lv_no_cont = abap_true.
+*          EXIT.
+*        ENDIF.
+*      ENDLOOP.
+*
+*      IF lv_no_cont = abap_false.
+*        APPEND VALUE #(
+*          Bukrs = ls_zpr23_check-bukrs
+*          Zccon = ls_zpr23_check-zccon
+*          Zcimp = ls_zpr23_check-zcimp
+*          Zelin = ls_zpr23_check-zelin
+*          Zelfi = ls_zpr23_check-zelfi
+*          Zperi = ls_zpr23_check-zperi
+*          Zcoco = 'C'
+*          %control-Zcoco = if_abap_behv=>mk-on ) TO lt_zpr23_coco_update.
+*      ENDIF.
+*    ENDLOOP.
+*
+*    IF lt_zpr23_coco_update IS NOT INITIAL.
+*      MODIFY ENTITIES OF /EACM/I_ZPR23
+*        ENTITY Zpr23
+*        UPDATE FROM lt_zpr23_coco_update
+*        FAILED DATA(lt_failed_zpr23_coco)
+*        REPORTED DATA(lt_reported_zpr23_coco).
+*
+*      IF lt_failed_zpr23_coco-zpr23 IS NOT INITIAL.
+*        lv_error_count += lines( lt_failed_zpr23_coco-zpr23 ).
+*
+*        APPEND VALUE #(
+*          %msg = new_message(
+*                   id       = '/EACM/MSG_CONTRIB'
+*                   number   = '007'
+*                   severity = if_abap_behv_message=>severity-error )
+*        ) TO reported-/eacm/rzpren.
+*      ENDIF.
+*    ENDIF.
+*
 *    lv_info_text = |Esecuzione terminata. Documenti elaborati: { lv_success_count }, errori: { lv_error_count }.|.
 *    APPEND VALUE #(
 *      %msg = new_message_with_text(
@@ -197,18 +393,18 @@ CLASS LHC_/EACM/R_ZPREN IMPLEMENTATION.
 *                                   THEN if_abap_behv_message=>severity-warning
 *                                   ELSE if_abap_behv_message=>severity-success )
 *               text     = lv_info_text ) ) TO reported-/eacm/rzpren.
-
+*
 *Esecuzione terminata. Documenti elaborati: &1, errori: &2.
-    APPEND VALUE #(
-      %msg = new_message(
-               id       = '/EACM/MSG_CONTRIB'
-               number   = '003'
-               v1       = lv_success_count
-               v2       = lv_error_count
-               severity = COND #( WHEN lv_error_count > 0
-                                   THEN if_abap_behv_message=>severity-warning
-                                   ELSE if_abap_behv_message=>severity-success ) )
-    ) TO reported-/eacm/rzpren.
+*    APPEND VALUE #(
+*      %msg = new_message(
+*               id       = '/EACM/MSG_CONTRIB'
+*               number   = '003'
+*               v1       = lv_success_count
+*               v2       = lv_error_count
+*               severity = COND #( WHEN lv_error_count > 0
+*                                   THEN if_abap_behv_message=>severity-warning
+*                                   ELSE if_abap_behv_message=>severity-success ) )
+*    ) TO reported-/eacm/rzpren.
   ENDMETHOD.
 
 METHOD calculateEnasarco.
@@ -329,8 +525,10 @@ LOOP AT lt_all_zpren INTO DATA(ls_zpren).
   ls_update-Bukrs = ls_zpren-bukrs.
   ls_update-Gjahr = ls_zpren-gjahr.
   ls_update-Lifnr = ls_zpren-lifnr.
-  ls_update-Zcdaz = ls_zpren-zcdaz.
-  ls_update-Name1 = ls_zpren-name1.
+  " Salvataggio per fornitore: ZCDAZ e NAME1 devono restare iniziali.
+  CLEAR: ls_update-Zcdaz, ls_update-Name1.
+*  ls_update-Zcdaz = ls_zpren-zcdaz.
+*  ls_update-Name1 = ls_zpren-name1.
   ls_update-%control-Name1 = if_abap_behv=>mk-on.
 
   ls_update-Zwaer = ls_zpren-zwaer.
@@ -514,6 +712,7 @@ LOOP AT lt_all_zpren INTO DATA(ls_zpren).
     ls_create-%control-Gjahr = if_abap_behv=>mk-on.
     ls_create-%control-Lifnr = if_abap_behv=>mk-on.
     ls_create-%control-Zcdaz = if_abap_behv=>mk-on.
+    ls_create-%control-Name1 = if_abap_behv=>mk-on.
 
     APPEND ls_create TO lt_create.
   ENDIF.
@@ -642,78 +841,16 @@ endif.
 
 
 ENDMETHOD.
-*
-*  METHOD GenerateEnasarcoOnline.
-*
-*    DATA(lo_generator) = NEW /eacm/cl_eon_generator( ).
-*
-*    LOOP AT keys ASSIGNING FIELD-SYMBOL(<ls_key>).
-*      DATA(lv_today) = cl_abap_context_info=>get_system_date( ).
-*      DATA lv_default_trimes TYPE c LENGTH 1.
-*
-*      lv_default_trimes = COND #(
-*        WHEN lv_today+4(2) <= '03' THEN '1'
-*        WHEN lv_today+4(2) <= '06' THEN '2'
-*        WHEN lv_today+4(2) <= '09' THEN '3'
-*        ELSE '4' ).
-*
-*      DATA(ls_selection) = VALUE /EACM/A_EON_PAR(
-*        bukrs         = <ls_key>-%param-Bukrs
-*        gjahr         = <ls_key>-%param-Gjahr
-*        trimes        = COND #( WHEN <ls_key>-%param-Trimes IS NOT INITIAL
-*                                THEN <ls_key>-%param-Trimes
-*                                ELSE lv_default_trimes )
-*        prot          = <ls_key>-%param-Prot
-*        ditta         = <ls_key>-%param-Ditta
-*        cf            = <ls_key>-%param-Cf
-*        firr          = xsdbool( <ls_key>-%param-Firr = abap_true )
-*        SplitCessati  = xsdbool( <ls_key>-%param-SplitCessati = abap_true )
-*        zcdaz         = <ls_key>-%param-Zcdaz
-*        ztpag         = <ls_key>-%param-Ztpag ).
-*
-*      lo_generator->generate(
-*        EXPORTING
-*          is_selection        = ls_selection
-*        IMPORTING
-*          et_file_lines       = DATA(lt_file_lines)
-*          et_cessati_lines    = DATA(lt_cessati_lines)
-*          et_messages         = DATA(lt_messages)
-*          ev_filename         = DATA(lv_filename)
-*          ev_cessati_filename = DATA(lv_cessati_filename) ).
-*
-*      LOOP AT lt_messages INTO DATA(ls_message).
-*        APPEND VALUE #(
-*          %msg = new_message_with_text(
-*            severity = SWITCH #( ls_message-msgty
-*              WHEN 'E' THEN if_abap_behv_message=>severity-error
-*              WHEN 'W' THEN if_abap_behv_message=>severity-warning
-*              WHEN 'S' THEN if_abap_behv_message=>severity-success
-*              ELSE if_abap_behv_message=>severity-information )
-*            text = ls_message-text ) )
-*          TO reported-/eacm/rzpren.
-*      ENDLOOP.
-*
-*      IF line_exists( lt_messages[ msgty = 'E' ] ).
-*        CONTINUE.
-*      ENDIF.
-*
-*      APPEND VALUE #(
-*        %msg = new_message_with_text(
-*          severity = if_abap_behv_message=>severity-success
-*          text     = |File { lv_filename } generato in memoria: { lines( lt_file_lines ) } righe.| ) )
-*        TO reported-/eacm/rzpren.
-*
-*      IF lt_cessati_lines IS NOT INITIAL.
-*        APPEND VALUE #(
-*          %msg = new_message_with_text(
-*            severity = if_abap_behv_message=>severity-information
-*            text     = |File cessati { lv_cessati_filename } generato in memoria: { lines( lt_cessati_lines ) } righe.| ) )
-*          TO reported-/eacm/rzpren.
-*      ENDIF.
-*    ENDLOOP.
-*
-*  ENDMETHOD.
 
 
 ENDCLASS.
+
+CLASS lsc_/EACM/R_ZPREN IMPLEMENTATION.
+  METHOD save_modified.
+    /eacm/cl_eacm_posting_request=>save_pending( ).
+  ENDMETHOD.
+ENDCLASS.
+
+
+
 

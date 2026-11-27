@@ -6,10 +6,10 @@
     <ROLLNAME>/EACM/ZBUTO</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/KOEIN</DOMNAME>
-    <HEADLEN>12</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>12</SCRLEN2>
-    <SCRLEN3>12</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Total Amount</DDTEXT>
     <REPTEXT>Total Amou</REPTEXT>
     <SCRTEXT_S>Total Amou</SCRTEXT_S>
@@ -25,11 +25,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Importo Totale</DDTEXT>
-     <REPTEXT>Importo To</REPTEXT>
-     <SCRTEXT_S>Importo To</SCRTEXT_S>
-     <SCRTEXT_M>Importo Totale</SCRTEXT_M>
-     <SCRTEXT_L>Importo Totale</SCRTEXT_L>
+     <DDTEXT>Importo totale</DDTEXT>
+     <REPTEXT>Importo totale</REPTEXT>
+     <SCRTEXT_S>Imp.tot.</SCRTEXT_S>
+     <SCRTEXT_M>Importo totale</SCRTEXT_M>
+     <SCRTEXT_L>Importo totale</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

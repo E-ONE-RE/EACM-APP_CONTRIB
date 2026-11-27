@@ -6,15 +6,15 @@
     <ROLLNAME>/EACM/ZTPRC_TR2</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/CHAR4</DOMNAME>
-    <HEADLEN>26</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>15</SCRLEN2>
-    <SCRLEN3>20</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Transfer Processing Type 2</DDTEXT>
-    <REPTEXT>Transfer P</REPTEXT>
-    <SCRTEXT_S>Transfer P</SCRTEXT_S>
-    <SCRTEXT_M>Transfer Proces</SCRTEXT_M>
-    <SCRTEXT_L>Transfer Processing</SCRTEXT_L>
+    <REPTEXT>Processing Status 2</REPTEXT>
+    <SCRTEXT_S>TransfPr2</SCRTEXT_S>
+    <SCRTEXT_M>Processing Status 2</SCRTEXT_M>
+    <SCRTEXT_L>Transfer Processing2</SCRTEXT_L>
     <DTELMASTER>E</DTELMASTER>
     <REFKIND>D</REFKIND>
     <ABAP_LANGUAGE_VERSION>5</ABAP_LANGUAGE_VERSION>
@@ -25,11 +25,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Tipo Elab. Trasferimento 2</DDTEXT>
-     <REPTEXT>Tipo Elab.</REPTEXT>
-     <SCRTEXT_S>Tipo Elab.</SCRTEXT_S>
-     <SCRTEXT_M>Tipo Elab. Tras</SCRTEXT_M>
-     <SCRTEXT_L>Tipo Elab. Trasferim</SCRTEXT_L>
+     <DDTEXT>Tipo elaborazione trasferimento 2</DDTEXT>
+     <REPTEXT>Elaborazione trasferimento 2</REPTEXT>
+     <SCRTEXT_S>Trasf. 2</SCRTEXT_S>
+     <SCRTEXT_M>Elab. trasf. 2</SCRTEXT_M>
+     <SCRTEXT_L>Elaborazione trasferimento 2</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

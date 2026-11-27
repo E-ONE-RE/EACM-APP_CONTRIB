@@ -5,7 +5,7 @@
    <SRVD>
     <NAME>/EACM/UI_EON_FILE</NAME>
     <TYPE>SRVD/SRV</TYPE>
-    <DESCRIPTION>Service definition Enasarco on-line</DESCRIPTION>
+    <DESCRIPTION>/EACM/UI_EON_FILE</DESCRIPTION>
     <LANGUAGE>EN</LANGUAGE>
     <MASTER_LANGUAGE>EN</MASTER_LANGUAGE>
     <SOURCE_URI>./%2Feacm%2Fui_eon_file/source/main</SOURCE_URI>

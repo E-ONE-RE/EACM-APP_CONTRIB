@@ -14,10 +14,14 @@ CLASS /eacm/cl_eacm_firr_posting_job DEFINITION
         /eacm/cx_eacm_posting
         cx_http_dest_provider_error
         cx_web_http_client_error.
+protected section.
+private section.
 ENDCLASS.
 
 
-CLASS /eacm/cl_eacm_firr_posting_job IMPLEMENTATION.
+
+CLASS /EACM/CL_EACM_FIRR_POSTING_JOB IMPLEMENTATION.
+
 
   METHOD run.
     DATA lo_service TYPE REF TO /eacm/cl_eacm_zprfirr_posting.
@@ -53,4 +57,3 @@ CLASS /eacm/cl_eacm_firr_posting_job IMPLEMENTATION.
     ENDIF.
   ENDMETHOD.
 ENDCLASS.
-

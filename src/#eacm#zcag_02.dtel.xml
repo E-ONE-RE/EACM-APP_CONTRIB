@@ -6,15 +6,15 @@
     <ROLLNAME>/EACM/ZCAG_02</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/KOEIN</DOMNAME>
-    <HEADLEN>14</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>14</SCRLEN2>
-    <SCRLEN3>14</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Agent Share 02</DDTEXT>
-    <REPTEXT>Agent Shar</REPTEXT>
-    <SCRTEXT_S>Agent Shar</SCRTEXT_S>
-    <SCRTEXT_M>Agent Share 02</SCRTEXT_M>
-    <SCRTEXT_L>Agent Share 02</SCRTEXT_L>
+    <REPTEXT>Agent Sh02</REPTEXT>
+    <SCRTEXT_S>Agent Sh02</SCRTEXT_S>
+    <SCRTEXT_M>Feb Agent Share</SCRTEXT_M>
+    <SCRTEXT_L>Feb Agent Share</SCRTEXT_L>
     <DTELMASTER>E</DTELMASTER>
     <REFKIND>D</REFKIND>
     <ABAP_LANGUAGE_VERSION>5</ABAP_LANGUAGE_VERSION>
@@ -25,11 +25,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Quota Agente 02</DDTEXT>
-     <REPTEXT>Quota Agen</REPTEXT>
-     <SCRTEXT_S>Quota Agen</SCRTEXT_S>
-     <SCRTEXT_M>Quota Agente 02</SCRTEXT_M>
-     <SCRTEXT_L>Quota Agente 02</SCRTEXT_L>
+     <DDTEXT>Quota agente febbraio</DDTEXT>
+     <REPTEXT>Quota agente febbraio</REPTEXT>
+     <SCRTEXT_S>Q.ag. Feb</SCRTEXT_S>
+     <SCRTEXT_M>Quota ag. Feb</SCRTEXT_M>
+     <SCRTEXT_L>Quota agente febbraio</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

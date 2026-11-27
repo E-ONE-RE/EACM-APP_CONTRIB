@@ -5,18 +5,19 @@
    <DD04V>
     <ROLLNAME>/EACM/ZIDAG</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
-    <DOMNAME>/EACM/NUMC4</DOMNAME>
-    <HEADLEN>10</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>15</SCRLEN2>
-    <SCRLEN3>25</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Progressive number agent</DDTEXT>
     <REPTEXT>N.prog.ag.</REPTEXT>
     <SCRTEXT_S>Prog.n.ag.</SCRTEXT_S>
     <SCRTEXT_M>Prog.n.agent</SCRTEXT_M>
     <SCRTEXT_L>Progressive n.agent</SCRTEXT_L>
     <DTELMASTER>E</DTELMASTER>
-    <REFKIND>D</REFKIND>
+    <DATATYPE>NUMC</DATATYPE>
+    <LENG>000004</LENG>
+    <OUTPUTLEN>000004</OUTPUTLEN>
     <ABAP_LANGUAGE_VERSION>5</ABAP_LANGUAGE_VERSION>
    </DD04V>
    <I18N_LANGS>
@@ -25,11 +26,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Numero progressivo Agente</DDTEXT>
-     <REPTEXT>N.prog.ag.</REPTEXT>
-     <SCRTEXT_S>num. pr.</SCRTEXT_S>
-     <SCRTEXT_M>numero pr. ag.</SCRTEXT_M>
-     <SCRTEXT_L>Numero progressivo Agente</SCRTEXT_L>
+     <DDTEXT>Numero progressivo agente</DDTEXT>
+     <REPTEXT>N. progr. agente</REPTEXT>
+     <SCRTEXT_S>N.prog.ag</SCRTEXT_S>
+     <SCRTEXT_M>N. progr. agente</SCRTEXT_M>
+     <SCRTEXT_L>Numero progressivo agente</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

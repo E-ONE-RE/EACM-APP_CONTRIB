@@ -14,7 +14,7 @@
     "appId": "eacm.zprfisc"
   },
   "navigation": {
-    "targetMappingId": "UI5R_09350B4E960D36C075868F29F4C264E34518C9F1_TM",
+    "targetMappingId": "/EACM/M_ZPRFISC_UI5R_TM",
     "semanticObject": "ZEACM_ZPRFISC",
     "action": "manage",
     "desktop": true,
@@ -23,7 +23,7 @@
   },
   "tiles": [
     {
-      "id": "UI5R_09350B4E960D36C075868F29F4C264E34518C9F1_AL",
+      "id": "/EACM/M_ZPRFISC_UI5R_AL",
       "tileType": "static",
       "isDefault": true,
       "standard": {

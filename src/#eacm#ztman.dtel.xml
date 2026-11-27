@@ -6,10 +6,10 @@
     <ROLLNAME>/EACM/ZTMAN</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/ZTMAN</DOMNAME>
-    <HEADLEN>19</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>19</SCRLEN2>
-    <SCRLEN3>20</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>client type code</DDTEXT>
     <REPTEXT>client type code</REPTEXT>
     <SCRTEXT_S>Code</SCRTEXT_S>
@@ -25,11 +25,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Codice tipo mandato</DDTEXT>
-     <REPTEXT>Codice tipo mandato</REPTEXT>
+     <DDTEXT>Codice tipo cliente</DDTEXT>
+     <REPTEXT>Codice tipo cliente</REPTEXT>
      <SCRTEXT_S>Codice</SCRTEXT_S>
-     <SCRTEXT_M>Cod. tipo mandato</SCRTEXT_M>
-     <SCRTEXT_L>Codice tipo mandato</SCRTEXT_L>
+     <SCRTEXT_M>Cod. tipo cliente</SCRTEXT_M>
+     <SCRTEXT_L>Codice tipo cliente</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

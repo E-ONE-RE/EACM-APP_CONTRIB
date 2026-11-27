@@ -6,15 +6,15 @@
     <ROLLNAME>/EACM/ZCCA_08</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/KOEIN</DOMNAME>
-    <HEADLEN>17</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>15</SCRLEN2>
-    <SCRLEN3>17</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Accrued Amount 08</DDTEXT>
-    <REPTEXT>Accrued Am</REPTEXT>
-    <SCRTEXT_S>Accrued Am</SCRTEXT_S>
-    <SCRTEXT_M>Accrued Amount</SCRTEXT_M>
-    <SCRTEXT_L>Accrued Amount 08</SCRTEXT_L>
+    <REPTEXT>Accrued Am08</REPTEXT>
+    <SCRTEXT_S>Accrued A8</SCRTEXT_S>
+    <SCRTEXT_M>Aug Accrued Amount</SCRTEXT_M>
+    <SCRTEXT_L>Aug Accrued Amount</SCRTEXT_L>
     <DTELMASTER>E</DTELMASTER>
     <REFKIND>D</REFKIND>
     <ABAP_LANGUAGE_VERSION>5</ABAP_LANGUAGE_VERSION>
@@ -25,11 +25,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Importo Accantonato 08</DDTEXT>
-     <REPTEXT>Importo Ac</REPTEXT>
-     <SCRTEXT_S>Importo Ac</SCRTEXT_S>
-     <SCRTEXT_M>Importo Accanto</SCRTEXT_M>
-     <SCRTEXT_L>Importo Accantonato</SCRTEXT_L>
+     <DDTEXT>Importo rateo agosto</DDTEXT>
+     <REPTEXT>Importo rateo agosto</REPTEXT>
+     <SCRTEXT_S>Rateo Ago</SCRTEXT_S>
+     <SCRTEXT_M>Imp. rateo Ago</SCRTEXT_M>
+     <SCRTEXT_L>Importo rateo agosto</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

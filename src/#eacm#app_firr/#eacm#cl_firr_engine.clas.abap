@@ -22,6 +22,7 @@ CLASS /eacm/cl_firr_engine DEFINITION
         iv_period_number TYPE /eacm/if_firr_types=>ty_request-period_number
       RETURNING VALUE(rs_period) TYPE ty_period.
 
+protected section.
   PRIVATE SECTION.
     TYPES:
       BEGIN OF ty_agent_context,
@@ -150,6 +151,18 @@ CLASS /eacm/cl_firr_engine DEFINITION
         is_rule        TYPE ty_rule_context
       RETURNING VALUE(rv_months) TYPE /eacm/if_firr_types=>ty_month.
 
+    METHODS threshold_previous_year
+      IMPORTING
+        iv_gjahr       TYPE gjahr
+        iv_bukrs       TYPE bukrs
+        iv_zcdaz       TYPE /eacm/zcdaz
+        iv_amount      TYPE /eacm/zpmat
+        iv_months      TYPE /eacm/if_firr_types=>ty_month
+      CHANGING
+        cv_threshold_1 TYPE /eacm/zpr24-zsca1
+        cv_threshold_2 TYPE /eacm/zpr24-zsca2
+        cv_threshold_3 TYPE /eacm/zpr24-zsca3.
+
     METHODS calculate_contribution
       IMPORTING
         iv_amount      TYPE /eacm/zpmat
@@ -255,14 +268,35 @@ CLASS /EACM/CL_FIRR_ENGINE IMPLEMENTATION.
   ENDMETHOD.
 
 
-  METHOD validate_calculation_basis.
-    IF is_request-calculation_basis <> /eacm/if_firr_types=>gc_basis_invoiced
-       AND is_request-calculation_basis <> /eacm/if_firr_types=>gc_basis_accrued
-       AND is_request-calculation_basis <> /eacm/if_firr_types=>gc_basis_invoice_dt
-       AND is_request-calculation_basis <> /eacm/if_firr_types=>gc_basis_contract.
+  METHOD validate_request.
+    IF is_request-periodicity <> /eacm/if_firr_types=>gc_period_monthly
+       AND is_request-periodicity <> /eacm/if_firr_types=>gc_period_quarterly
+       AND is_request-periodicity <> /eacm/if_firr_types=>gc_period_yearly.
       APPEND VALUE #( type = /eacm/if_firr_types=>gc_msg_error
-                      text = `Base calcolo /EACM/ZPR01-ZFIRRTPCAL ammessa: FATT, MAT, FAC, CON` ) TO ct_messages.
+                      text = `Periodicita FIRR ammessa: M, T, A` ) TO ct_messages.
+      RETURN.
     ENDIF.
+
+    DATA(lv_period_number) = CONV i( is_request-period_number ).
+
+    CASE is_request-periodicity.
+      WHEN /eacm/if_firr_types=>gc_period_yearly.
+        IF lv_period_number <> 0.
+          APPEND VALUE #( type = /eacm/if_firr_types=>gc_msg_error
+                          text = `Per FIRR annuale il numero periodo deve essere iniziale o 0` ) TO ct_messages.
+        ENDIF.
+      WHEN /eacm/if_firr_types=>gc_period_quarterly.
+        IF lv_period_number < 1 OR lv_period_number > 4.
+          APPEND VALUE #( type = /eacm/if_firr_types=>gc_msg_error
+                          text = `Per FIRR trimestrale il periodo deve essere compreso tra 1 e 4` ) TO ct_messages.
+        ENDIF.
+      WHEN /eacm/if_firr_types=>gc_period_monthly.
+        IF lv_period_number < 1 OR lv_period_number > 12.
+          APPEND VALUE #( type = /eacm/if_firr_types=>gc_msg_error
+                          text = `Per FIRR mensile il periodo deve essere compreso tra 1 e 12` ) TO ct_messages.
+        ENDIF.
+    ENDCASE.
+
   ENDMETHOD.
 
 
@@ -277,19 +311,48 @@ CLASS /EACM/CL_FIRR_ENGINE IMPLEMENTATION.
         rs_period-period_field_index = 0.
 
       WHEN /eacm/if_firr_types=>gc_period_quarterly.
-        rs_period-begin_date = CONV d( |{ iv_fiscal_year }0101| ).
-        rs_period-period_field_index = lv_period_number * 3.
-        lv_month = rs_period-period_field_index.
-        rs_period-end_date = last_day_of_month(
-          iv_year  = iv_fiscal_year
-          iv_month = lv_month ).
-
-      WHEN /eacm/if_firr_types=>gc_period_monthly.
+        " Come nel report storico, il calcolo e' progressivo dall'inizio
+        " dell'anno. Il numero del campo periodo resta quello del trimestre
+        " (1..4), mentre il mese finale e' 3, 6, 9 oppure 12.
         rs_period-begin_date = CONV d( |{ iv_fiscal_year }0101| ).
         rs_period-period_field_index = lv_period_number.
-        rs_period-end_date = last_day_of_month(
-          iv_year  = iv_fiscal_year
-          iv_month = iv_period_number ).
+        lv_month = lv_period_number * 3.
+        rs_period-end_date = /eacm/cl_last_day_of_month=>get_last_day_of_month(
+                    iv_gjahr = iv_fiscal_year
+                    iv_monat = lv_month ).
+
+      WHEN /eacm/if_firr_types=>gc_period_monthly.
+        " Il report ABAP originale legge sempre il progressivo annuale e
+        " ricava successivamente la quota del mese sottraendo i precedenti.
+        rs_period-begin_date = CONV d( |{ iv_fiscal_year }0101| ).
+        rs_period-period_field_index = lv_period_number.
+*        rs_period-end_date = last_day_of_month(
+*          iv_year  = iv_fiscal_year
+*          iv_month = iv_period_number ).
+        lv_month = rs_period-period_field_index.
+        rs_period-end_date = /eacm/cl_last_day_of_month=>get_last_day_of_month(
+                    iv_gjahr = iv_fiscal_year
+                    iv_monat = iv_period_number ).
+*    CASE iv_periodicity.
+*      WHEN /eacm/if_firr_types=>gc_period_yearly.
+*        rs_period-begin_date = CONV d( |{ iv_fiscal_year }0101| ).
+*        rs_period-end_date = CONV d( |{ iv_fiscal_year }1231| ).
+*        rs_period-period_field_index = 0.
+*
+*      WHEN /eacm/if_firr_types=>gc_period_quarterly.
+*        rs_period-begin_date = CONV d( |{ iv_fiscal_year }0101| ).
+*        rs_period-period_field_index = lv_period_number * 3.
+*        lv_month = rs_period-period_field_index.
+*        rs_period-end_date = last_day_of_month(
+*          iv_year  = iv_fiscal_year
+*          iv_month = lv_month ).
+*
+*      WHEN /eacm/if_firr_types=>gc_period_monthly.
+*        rs_period-begin_date = CONV d( |{ iv_fiscal_year }0101| ).
+*        rs_period-period_field_index = lv_period_number.
+*        rs_period-end_date = last_day_of_month(
+*          iv_year  = iv_fiscal_year
+*          iv_month = iv_period_number ).
     ENDCASE.
   ENDMETHOD.
 
@@ -352,10 +415,23 @@ CLASS /EACM/CL_FIRR_ENGINE IMPLEMENTATION.
 
     distribute_by_brand( CHANGING ct_firr = rs_result-firr_rows ).
 
+    " ZFPMAT e ZFBUTO sono ancora progressivi a questo punto. Solo dopo la
+    " ripartizione per marchio vengono trasformati negli importi del periodo.
+    LOOP AT rs_result-firr_rows ASSIGNING FIELD-SYMBOL(<firr_row>).
+      apply_period_amounts(
+        EXPORTING
+          is_request = ls_request
+          is_period  = rs_result-period
+        CHANGING
+          cs_firr    = <firr_row> ).
+    ENDLOOP.
+
     rs_result-processed_rows = lines( rs_result-firr_rows ).
 
     IF ls_request-definitive = abap_true
        AND NOT line_exists( rs_result-messages[ type = /eacm/if_firr_types=>gc_msg_error ] ).
+      " La persistenza e' responsabilita' del behavior RAP chiamante.
+      " Un MODIFY SQL diretto non e' ammesso durante la RAP transaction.
       rs_result-saved_rows = 0.
     ENDIF.
   ENDMETHOD.
@@ -606,6 +682,13 @@ CLASS /EACM/CL_FIRR_ENGINE IMPLEMENTATION.
 
 
   METHOD apply_period_amounts.
+    DATA lv_cumulative_amount TYPE /eacm/zprfirr-zfpmat.
+    DATA lv_cumulative_firr   TYPE /eacm/zprfirr-zfbuto.
+    DATA lv_previous_amount   TYPE /eacm/zprfirr-zfpmat.
+    DATA lv_previous_firr     TYPE /eacm/zprfirr-zfbuto.
+    DATA ls_saved             TYPE /eacm/zprfirr.
+    DATA ls_result            TYPE /eacm/zprfirr.
+
     IF is_request-definitive = abap_true.
       cs_firr-ztprc = /eacm/if_firr_types=>gc_status_calculated.
     ELSE.
@@ -618,56 +701,114 @@ CLASS /EACM/CL_FIRR_ENGINE IMPLEMENTATION.
 
       WHEN /eacm/if_firr_types=>gc_period_monthly
         OR /eacm/if_firr_types=>gc_period_quarterly.
+        " Il calcolo ricevuto e' progressivo dal 1 gennaio alla fine del
+        " periodo. Recupero la riga storica per conservare i periodi gia'
+        " calcolati e per determinare la sola competenza corrente.
+        lv_cumulative_amount = cs_firr-zfpmat.
+        lv_cumulative_firr = cs_firr-zfbuto.
+
+        SELECT SINGLE *
+          FROM /eacm/zprfirr
+          WHERE bukrs = @cs_firr-bukrs
+            AND vkorg = @cs_firr-vkorg
+            AND gjahr = @cs_firr-gjahr
+            AND zcdaz = @cs_firr-zcdaz
+          INTO @ls_saved.
+
+        IF sy-subrc = 0.
+          ls_result = ls_saved.
+
+          " Mantengo i campi periodici dello storico, ma aggiorno i dati
+          " generali con il progressivo appena ricalcolato.
+          ls_result-lifnr   = cs_firr-lifnr.
+          ls_result-waerk   = cs_firr-waerk.
+          ls_result-zfpmat  = cs_firr-zfpmat.
+          ls_result-ztprc   = cs_firr-ztprc.
+          ls_result-ztpmf   = cs_firr-ztpmf.
+          ls_result-zfbuto  = cs_firr-zfbuto.
+          ls_result-mesi    = cs_firr-mesi.
+          ls_result-waersc  = cs_firr-waersc.
+          ls_result-zfpmatc = cs_firr-zfpmatc.
+        ELSE.
+          ls_result = cs_firr.
+        ENDIF.
+
+        " ABAP storico MOVE_CONTRIBUTO_MESE: quota del periodo corrente =
+        " progressivo - somma delle quote dei periodi precedenti.
+        DATA(lv_previous_periods) = CONV i( is_period-period_field_index ) - 1.
+        DO lv_previous_periods TIMES.
+          DATA(lv_index) = sy-index.
+          DATA(lv_amount_component) = |ZFPMAT_{ lv_index }|.
+          DATA(lv_firr_component) = |ZFBUTO_{ lv_index }|.
+
+          ASSIGN COMPONENT lv_amount_component OF STRUCTURE ls_result
+            TO FIELD-SYMBOL(<previous_amount>).
+          IF sy-subrc = 0.
+            lv_previous_amount += CONV /eacm/zpmat( <previous_amount> ).
+          ENDIF.
+
+          ASSIGN COMPONENT lv_firr_component OF STRUCTURE ls_result
+            TO FIELD-SYMBOL(<previous_firr>).
+          IF sy-subrc = 0.
+            lv_previous_firr += CONV /eacm/zbuto( <previous_firr> ).
+          ENDIF.
+        ENDDO.
+
+        ls_result-zfpmat = lv_cumulative_amount.
+        ls_result-zfbuto = lv_cumulative_firr.
+
         CASE is_period-period_field_index.
           WHEN 1.
-            cs_firr-zfpmat_1 = cs_firr-zfpmat.
-            cs_firr-zfbuto_1 = cs_firr-zfbuto.
-            cs_firr-ztprc_1 = /eacm/if_firr_types=>gc_status_calculated.
+            ls_result-zfpmat_1 = lv_cumulative_amount - lv_previous_amount.
+            ls_result-zfbuto_1 = lv_cumulative_firr - lv_previous_firr.
+            ls_result-ztprc_1 = /eacm/if_firr_types=>gc_status_calculated.
           WHEN 2.
-            cs_firr-zfpmat_2 = cs_firr-zfpmat.
-            cs_firr-zfbuto_2 = cs_firr-zfbuto.
-            cs_firr-ztprc_2 = /eacm/if_firr_types=>gc_status_calculated.
+            ls_result-zfpmat_2 = lv_cumulative_amount - lv_previous_amount.
+            ls_result-zfbuto_2 = lv_cumulative_firr - lv_previous_firr.
+            ls_result-ztprc_2 = /eacm/if_firr_types=>gc_status_calculated.
           WHEN 3.
-            cs_firr-zfpmat_3 = cs_firr-zfpmat.
-            cs_firr-zfbuto_3 = cs_firr-zfbuto.
-            cs_firr-ztprc_3 = /eacm/if_firr_types=>gc_status_calculated.
+            ls_result-zfpmat_3 = lv_cumulative_amount - lv_previous_amount.
+            ls_result-zfbuto_3 = lv_cumulative_firr - lv_previous_firr.
+            ls_result-ztprc_3 = /eacm/if_firr_types=>gc_status_calculated.
           WHEN 4.
-            cs_firr-zfpmat_4 = cs_firr-zfpmat.
-            cs_firr-zfbuto_4 = cs_firr-zfbuto.
-            cs_firr-ztprc_4 = /eacm/if_firr_types=>gc_status_calculated.
+            ls_result-zfpmat_4 = lv_cumulative_amount - lv_previous_amount.
+            ls_result-zfbuto_4 = lv_cumulative_firr - lv_previous_firr.
+            ls_result-ztprc_4 = /eacm/if_firr_types=>gc_status_calculated.
           WHEN 5.
-            cs_firr-zfpmat_5 = cs_firr-zfpmat.
-            cs_firr-zfbuto_5 = cs_firr-zfbuto.
-            cs_firr-ztprc_5 = /eacm/if_firr_types=>gc_status_calculated.
+            ls_result-zfpmat_5 = lv_cumulative_amount - lv_previous_amount.
+            ls_result-zfbuto_5 = lv_cumulative_firr - lv_previous_firr.
+            ls_result-ztprc_5 = /eacm/if_firr_types=>gc_status_calculated.
           WHEN 6.
-            cs_firr-zfpmat_6 = cs_firr-zfpmat.
-            cs_firr-zfbuto_6 = cs_firr-zfbuto.
-            cs_firr-ztprc_6 = /eacm/if_firr_types=>gc_status_calculated.
+            ls_result-zfpmat_6 = lv_cumulative_amount - lv_previous_amount.
+            ls_result-zfbuto_6 = lv_cumulative_firr - lv_previous_firr.
+            ls_result-ztprc_6 = /eacm/if_firr_types=>gc_status_calculated.
           WHEN 7.
-            cs_firr-zfpmat_7 = cs_firr-zfpmat.
-            cs_firr-zfbuto_7 = cs_firr-zfbuto.
-            cs_firr-ztprc_7 = /eacm/if_firr_types=>gc_status_calculated.
+            ls_result-zfpmat_7 = lv_cumulative_amount - lv_previous_amount.
+            ls_result-zfbuto_7 = lv_cumulative_firr - lv_previous_firr.
+            ls_result-ztprc_7 = /eacm/if_firr_types=>gc_status_calculated.
           WHEN 8.
-            cs_firr-zfpmat_8 = cs_firr-zfpmat.
-            cs_firr-zfbuto_8 = cs_firr-zfbuto.
-            cs_firr-ztprc_8 = /eacm/if_firr_types=>gc_status_calculated.
+            ls_result-zfpmat_8 = lv_cumulative_amount - lv_previous_amount.
+            ls_result-zfbuto_8 = lv_cumulative_firr - lv_previous_firr.
+            ls_result-ztprc_8 = /eacm/if_firr_types=>gc_status_calculated.
           WHEN 9.
-            cs_firr-zfpmat_9 = cs_firr-zfpmat.
-            cs_firr-zfbuto_9 = cs_firr-zfbuto.
-            cs_firr-ztprc_9 = /eacm/if_firr_types=>gc_status_calculated.
+            ls_result-zfpmat_9 = lv_cumulative_amount - lv_previous_amount.
+            ls_result-zfbuto_9 = lv_cumulative_firr - lv_previous_firr.
+            ls_result-ztprc_9 = /eacm/if_firr_types=>gc_status_calculated.
           WHEN 10.
-            cs_firr-zfpmat_10 = cs_firr-zfpmat.
-            cs_firr-zfbuto_10 = cs_firr-zfbuto.
-            cs_firr-ztprc_10 = /eacm/if_firr_types=>gc_status_calculated.
+            ls_result-zfpmat_10 = lv_cumulative_amount - lv_previous_amount.
+            ls_result-zfbuto_10 = lv_cumulative_firr - lv_previous_firr.
+            ls_result-ztprc_10 = /eacm/if_firr_types=>gc_status_calculated.
           WHEN 11.
-            cs_firr-zfpmat_11 = cs_firr-zfpmat.
-            cs_firr-zfbuto_11 = cs_firr-zfbuto.
-            cs_firr-ztprc_11 = /eacm/if_firr_types=>gc_status_calculated.
+            ls_result-zfpmat_11 = lv_cumulative_amount - lv_previous_amount.
+            ls_result-zfbuto_11 = lv_cumulative_firr - lv_previous_firr.
+            ls_result-ztprc_11 = /eacm/if_firr_types=>gc_status_calculated.
           WHEN 12.
-            cs_firr-zfpmat_12 = cs_firr-zfpmat.
-            cs_firr-zfbuto_12 = cs_firr-zfbuto.
-            cs_firr-ztprc_12 = /eacm/if_firr_types=>gc_status_calculated.
+            ls_result-zfpmat_12 = lv_cumulative_amount - lv_previous_amount.
+            ls_result-zfbuto_12 = lv_cumulative_firr - lv_previous_firr.
+            ls_result-ztprc_12 = /eacm/if_firr_types=>gc_status_calculated.
         ENDCASE.
+
+        cs_firr = ls_result.
     ENDCASE.
   ENDMETHOD.
 
@@ -718,6 +859,18 @@ CLASS /EACM/CL_FIRR_ENGINE IMPLEMENTATION.
 
       ls_contract-supplier = <firr>-lifnr.
 
+      SELECT SINGLE firr
+        FROM /eacm/zprindrett
+        WHERE bukrs = @<firr>-bukrs
+          AND vkorg = @<firr>-vkorg
+          AND gjahr = @<firr>-gjahr
+          AND zcdaz = @<firr>-zcdaz
+        INTO @lv_adjustment.
+
+      IF sy-subrc = 0.
+        <firr>-zfpmat += lv_adjustment.
+      ENDIF.
+
       IF <firr>-lifnr NE lv_curr_lifnr.
         lv_curr_lifnr = <firr>-lifnr.
 *
@@ -743,6 +896,26 @@ CLASS /EACM/CL_FIRR_ENGINE IMPLEMENTATION.
                           text = |Regola FIRR { ls_contract-firr_model } non trovata in /EACM/ZPR24| ) TO ct_messages.
           CONTINUE.
         ENDIF.
+
+        IF ls_contract-contract_to IS NOT INITIAL AND
+           ls_contract-contract_to(4) < is_period-end_date(4).
+          DATA(lv_month2) = calculate_months(
+            iv_fiscal_year = is_request-fiscal_year
+            iv_period_end  = is_period-end_date
+            is_contract    = ls_contract
+            is_rule        = ls_rule ).
+          CALL METHOD threshold_previous_year
+            EXPORTING
+              iv_gjahr       = ls_contract-contract_to(4)
+              iv_bukrs       = <firr>-bukrs
+              iv_zcdaz       = <firr>-zcdaz
+              iv_amount      = <firr>-zfpmat
+              iv_months      = lv_month2
+            CHANGING
+              cv_threshold_1 = ls_rule-threshold_1
+              cv_threshold_2 = ls_rule-threshold_2
+              cv_threshold_3 = ls_rule-threshold_3.
+        ENDIF.
 *
         ls_save = ls_rule.
       ENDIF.
@@ -753,17 +926,18 @@ CLASS /EACM/CL_FIRR_ENGINE IMPLEMENTATION.
         is_contract    = ls_contract
         is_rule        = ls_rule ).
 
-      SELECT SINGLE firr
-        FROM /eacm/zprindrett
-        WHERE bukrs = @<firr>-bukrs
-          AND vkorg = @<firr>-vkorg
-          AND gjahr = @<firr>-gjahr
-          AND zcdaz = @<firr>-zcdaz
-        INTO @lv_adjustment.
-
-      IF sy-subrc = 0.
-        <firr>-zfpmat += lv_adjustment.
-      ENDIF.
+*     Spostato prima del blocco IF-END precedente
+*      SELECT SINGLE firr
+*        FROM /eacm/zprindrett
+*        WHERE bukrs = @<firr>-bukrs
+*          AND vkorg = @<firr>-vkorg
+*          AND gjahr = @<firr>-gjahr
+*          AND zcdaz = @<firr>-zcdaz
+*        INTO @lv_adjustment.
+*
+*      IF sy-subrc = 0.
+*        <firr>-zfpmat += lv_adjustment.
+*      ENDIF.
 
       <firr>-mesi = lv_months.
       <firr>-zfbuto = calculate_contribution(
@@ -792,26 +966,55 @@ CLASS /EACM/CL_FIRR_ENGINE IMPLEMENTATION.
         ENDIF.
       ENDIF.
 
-      apply_period_amounts(
-        EXPORTING
-          is_request = is_request
-          is_period  = is_period
-        CHANGING
-          cs_firr    = <firr> ).
       ENDLOOP.
   ENDMETHOD.
 
 
-  METHOD validate_required_request.
-    IF is_request-company_code IS INITIAL.
-      APPEND VALUE #( type = /eacm/if_firr_types=>gc_msg_error
-                      text = `Company code obbligatorio` ) TO ct_messages.
+  METHOD threshold_previous_year.
+    DATA: lv_amount TYPE /eacm/zpmat,
+          rg_lifnr TYPE RANGE OF lifnr,
+          lrglifnr LIKE LINE OF rg_lifnr.
+
+    FREE rg_lifnr.
+    lrglifnr = 'IEQ'.
+    SELECT DISTINCT lifnr
+      FROM /eacm/zprfirr
+      WHERE bukrs = @iv_bukrs
+        AND zcdaz = @iv_zcdaz
+        INTO @lrglifnr-low.
+      APPEND lrglifnr TO rg_lifnr.
+    ENDSELECT.
+
+    "estraggo il firr per l'anno precedente
+    CLEAR lv_amount.
+    SELECT SUM( zfpmat )
+      FROM /eacm/zprfirr
+      WHERE bukrs =  @iv_bukrs
+*       AND vkorg IN svkorg
+        AND gjahr >= @iv_gjahr
+        AND lifnr IN @rg_lifnr
+       INTO @lv_amount.
+    CHECK sy-subrc = 0.
+
+    lv_amount += iv_amount.
+    lv_amount = lv_amount * 12 / iv_months.
+
+    IF lv_amount <= cv_threshold_1.
+      cv_threshold_1 -= lv_amount.
+    ELSE.
+      lv_amount -= cv_threshold_1.
+      cv_threshold_1 = 0.
+      IF lv_amount <= cv_threshold_2.
+        cv_threshold_2 -= lv_amount.
+      ELSE.
+        lv_amount -= cv_threshold_2.
+        cv_threshold_2 = 0.
+        IF lv_amount <= cv_threshold_3.
+          cv_threshold_3 -= lv_amount.
+        ENDIF.
+      ENDIF.
     ENDIF.
 
-    IF is_request-fiscal_year IS INITIAL.
-      APPEND VALUE #( type = /eacm/if_firr_types=>gc_msg_error
-                      text = `Esercizio obbligatorio` ) TO ct_messages.
-    ENDIF.
   ENDMETHOD.
 
 
@@ -825,28 +1028,88 @@ CLASS /EACM/CL_FIRR_ENGINE IMPLEMENTATION.
     lv_start = is_contract-contract_from.
     lv_end = is_contract-contract_to.
 
-    IF lv_start IS INITIAL OR lv_start < lv_year_begin.
-      lv_start = lv_year_begin.
-    ENDIF.
+*    IF lv_start IS INITIAL OR lv_start < lv_year_begin.
+*      lv_start = lv_year_begin.
+*    ENDIF.
+*
+*    IF lv_end IS INITIAL OR lv_end > iv_period_end.
+*      lv_end = iv_period_end.
+*    ENDIF.
+*
+*    IF lv_start > iv_period_end OR lv_end < lv_start.
+*      rv_months = 0.
+*      RETURN.
+*    ENDIF.
+*
+*    lv_months = CONV i( lv_end+4(2) ) - CONV i( lv_start+4(2) ) + 1.
+*
+*    IF is_rule-month_rule = abap_true.
+*      IF lv_start+6(2) > '15'.
+*        lv_months -= 1.
+*      ENDIF.
+*
+*      IF lv_end+6(2) <= '15'.
+*        lv_months -= 1.
+*      ENDIF.
+*    ENDIF.
 
     IF lv_end IS INITIAL OR lv_end > iv_period_end.
-      lv_end = iv_period_end.
-    ENDIF.
-
-    IF lv_start > iv_period_end OR lv_end < lv_start.
-      rv_months = 0.
-      RETURN.
-    ENDIF.
-
-    lv_months = CONV i( lv_end+4(2) ) - CONV i( lv_start+4(2) ) + 1.
-
-    IF is_rule-month_rule = abap_true.
-      IF lv_start+6(2) > '15'.
-        lv_months -= 1.
+      IF lv_start > iv_period_end.
+        lv_months = 0.
+      ELSE.
+        IF lv_start(4) = iv_fiscal_year.
+          "inizia lo stesso anno, ad oggi lavora
+          lv_months = CONV i( iv_period_end+4(2) ) - CONV i( lv_start+4(2) ) + 1.
+          IF is_rule-month_rule = abap_true.
+            "devo considerare i giorni per il calcolo della durata
+            "se ha iniziato dopo il 15 un mese in meno
+            IF lv_start+6(2) > '15'.
+              lv_months -= 1.
+            ENDIF.
+            "la data di fine non c'è quindi ha lavorato tutto il mese
+          ENDIF.
+        ELSE.
+          "inizia anno prima, senza fine, ha lavorato per tutto il periodo
+          lv_months = CONV i( iv_period_end+4(2) ).
+        ENDIF.
       ENDIF.
-
-      IF lv_end+6(2) <= '15'.
-        lv_months -= 1.
+    ELSE.
+      "data di fine valorizzata e' minore alla fine del periodo di calcolo
+      IF lv_end(4) = iv_fiscal_year AND lv_start(4) < iv_fiscal_year.
+        lv_months = CONV i( lv_end+4(2) ).
+        IF is_rule-month_rule = abap_true AND lv_end+6(2) LE 15.
+          lv_months -= 1.
+        ENDIF.
+      ELSEIF lv_end(4) = iv_fiscal_year.
+        lv_months = CONV i( lv_end+4(2) ) - CONV i( lv_start+4(2) ) + 1.
+        IF is_rule-month_rule = abap_true.
+          IF lv_end+6(2) LE 15.
+            lv_months -= 1.
+          ENDIF.
+          IF lv_start+6(2) > '15'.
+            lv_months -= 1.
+          ENDIF.
+        ENDIF.
+      ELSE.
+        "data di fine minore dell'anno di calcolo (agente cessato)
+        IF lv_start(4) = lv_end(4).
+          lv_months = CONV i( lv_end+4(2) ) - CONV i( lv_start+4(2) ) + 1.
+          IF is_rule-month_rule = abap_true.
+            IF lv_end+6(2) LE 15.
+              lv_months -= 1.
+            ENDIF.
+            IF lv_start+6(2) GT 15.
+              lv_months -= 1.
+            ENDIF.
+          ENDIF.
+        ELSE.
+          "è finito l'anno premia della data di fine
+          "prendo tutti i mesi di lavoro
+          lv_months = CONV i( lv_end+4(2) ).
+          IF is_rule-month_rule = abap_true AND lv_end+6(2) LE 15.
+            lv_months -= 1.
+          ENDIF.
+        ENDIF.
       ENDIF.
     ENDIF.
 
@@ -1159,34 +1422,26 @@ CLASS /EACM/CL_FIRR_ENGINE IMPLEMENTATION.
   ENDMETHOD.
 
 
-  METHOD validate_request.
-    IF is_request-periodicity <> /eacm/if_firr_types=>gc_period_monthly
-       AND is_request-periodicity <> /eacm/if_firr_types=>gc_period_quarterly
-       AND is_request-periodicity <> /eacm/if_firr_types=>gc_period_yearly.
+  METHOD validate_required_request.
+    IF is_request-company_code IS INITIAL.
       APPEND VALUE #( type = /eacm/if_firr_types=>gc_msg_error
-                      text = `Periodicita FIRR ammessa: M, T, A` ) TO ct_messages.
-      RETURN.
+                      text = `Company code obbligatorio` ) TO ct_messages.
     ENDIF.
 
-    DATA(lv_period_number) = CONV i( is_request-period_number ).
+    IF is_request-fiscal_year IS INITIAL.
+      APPEND VALUE #( type = /eacm/if_firr_types=>gc_msg_error
+                      text = `Esercizio obbligatorio` ) TO ct_messages.
+    ENDIF.
+  ENDMETHOD.
 
-    CASE is_request-periodicity.
-      WHEN /eacm/if_firr_types=>gc_period_yearly.
-        IF lv_period_number <> 0.
-          APPEND VALUE #( type = /eacm/if_firr_types=>gc_msg_error
-                          text = `Per FIRR annuale il numero periodo deve essere iniziale o 0` ) TO ct_messages.
-        ENDIF.
-      WHEN /eacm/if_firr_types=>gc_period_quarterly.
-        IF lv_period_number < 1 OR lv_period_number > 4.
-          APPEND VALUE #( type = /eacm/if_firr_types=>gc_msg_error
-                          text = `Per FIRR trimestrale il periodo deve essere compreso tra 1 e 4` ) TO ct_messages.
-        ENDIF.
-      WHEN /eacm/if_firr_types=>gc_period_monthly.
-        IF lv_period_number < 1 OR lv_period_number > 12.
-          APPEND VALUE #( type = /eacm/if_firr_types=>gc_msg_error
-                          text = `Per FIRR mensile il periodo deve essere compreso tra 1 e 12` ) TO ct_messages.
-        ENDIF.
-    ENDCASE.
 
+  METHOD validate_calculation_basis.
+    IF is_request-calculation_basis <> /eacm/if_firr_types=>gc_basis_invoiced
+       AND is_request-calculation_basis <> /eacm/if_firr_types=>gc_basis_accrued
+       AND is_request-calculation_basis <> /eacm/if_firr_types=>gc_basis_invoice_dt
+       AND is_request-calculation_basis <> /eacm/if_firr_types=>gc_basis_contract.
+      APPEND VALUE #( type = /eacm/if_firr_types=>gc_msg_error
+                      text = `Base calcolo /EACM/ZPR01-ZFIRRTPCAL ammessa: FATT, MAT, FAC, CON` ) TO ct_messages.
+    ENDIF.
   ENDMETHOD.
 ENDCLASS.

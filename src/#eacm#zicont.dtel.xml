@@ -6,10 +6,10 @@
     <ROLLNAME>/EACM/ZICONT</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/KOEIN</DOMNAME>
-    <HEADLEN>16</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>15</SCRLEN2>
-    <SCRLEN3>16</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Accounted Amount</DDTEXT>
     <REPTEXT>Accounted</REPTEXT>
     <SCRTEXT_S>Accounted</SCRTEXT_S>
@@ -25,11 +25,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Importo Contabilizzato</DDTEXT>
-     <REPTEXT>Importo Co</REPTEXT>
-     <SCRTEXT_S>Importo Co</SCRTEXT_S>
-     <SCRTEXT_M>Importo Contabi</SCRTEXT_M>
-     <SCRTEXT_L>Importo Contabilizza</SCRTEXT_L>
+     <DDTEXT>Importo contabilizzato</DDTEXT>
+     <REPTEXT>Contabilizzato</REPTEXT>
+     <SCRTEXT_S>Contab.</SCRTEXT_S>
+     <SCRTEXT_M>Imp. contabilizz.</SCRTEXT_M>
+     <SCRTEXT_L>Importo contabilizzato</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

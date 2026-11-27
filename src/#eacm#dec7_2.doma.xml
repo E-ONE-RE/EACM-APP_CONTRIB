@@ -10,6 +10,7 @@
     <OUTPUTLEN>000009</OUTPUTLEN>
     <DECIMALS>000002</DECIMALS>
     <DDTEXT>Decimal 7.2</DDTEXT>
+    <DOMMASTER>E</DOMMASTER>
    </DD01V>
   </asx:values>
  </asx:abap>

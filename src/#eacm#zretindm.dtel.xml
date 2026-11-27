@@ -6,10 +6,10 @@
     <ROLLNAME>/EACM/ZRETINDM</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/KOEIN</DOMNAME>
-    <HEADLEN>26</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>15</SCRLEN2>
-    <SCRLEN3>20</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Merit Allowance Correction</DDTEXT>
     <REPTEXT>Merit Allo</REPTEXT>
     <SCRTEXT_S>Merit Allo</SCRTEXT_S>
@@ -25,11 +25,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Rettifica Indennità Meritocratica</DDTEXT>
-     <REPTEXT>Rettifica</REPTEXT>
-     <SCRTEXT_S>Rettifica</SCRTEXT_S>
-     <SCRTEXT_M>Rettifica Inden</SCRTEXT_M>
-     <SCRTEXT_L>Rettifica Indennità</SCRTEXT_L>
+     <DDTEXT>Correzione indennità di merito</DDTEXT>
+     <REPTEXT>Indennità di merito</REPTEXT>
+     <SCRTEXT_S>Ind.mer.</SCRTEXT_S>
+     <SCRTEXT_M>Indennità merito</SCRTEXT_M>
+     <SCRTEXT_L>Correzione indennità di merito</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

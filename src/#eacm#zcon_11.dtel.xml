@@ -6,15 +6,15 @@
     <ROLLNAME>/EACM/ZCON_11</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/DEC3_2</DOMNAME>
-    <HEADLEN>20</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>15</SCRLEN2>
-    <SCRLEN3>20</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Contribution Rate 11</DDTEXT>
-    <REPTEXT>Contributi</REPTEXT>
-    <SCRTEXT_S>Contributi</SCRTEXT_S>
-    <SCRTEXT_M>Contribution Ra</SCRTEXT_M>
-    <SCRTEXT_L>Contribution Rate 11</SCRTEXT_L>
+    <REPTEXT>Contributi11</REPTEXT>
+    <SCRTEXT_S>Contrib.11</SCRTEXT_S>
+    <SCRTEXT_M>Nov Contribution Ra</SCRTEXT_M>
+    <SCRTEXT_L>Nov Contribution Rate</SCRTEXT_L>
     <DTELMASTER>E</DTELMASTER>
     <REFKIND>D</REFKIND>
     <ABAP_LANGUAGE_VERSION>5</ABAP_LANGUAGE_VERSION>
@@ -25,11 +25,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Aliquota Contribuzione 11</DDTEXT>
-     <REPTEXT>Aliquota C</REPTEXT>
-     <SCRTEXT_S>Aliquota C</SCRTEXT_S>
-     <SCRTEXT_M>Aliquota Contri</SCRTEXT_M>
-     <SCRTEXT_L>Aliquota Contribuzio</SCRTEXT_L>
+     <DDTEXT>Aliquota contributo novembre</DDTEXT>
+     <REPTEXT>Contributi novembre</REPTEXT>
+     <SCRTEXT_S>Contr. Nov</SCRTEXT_S>
+     <SCRTEXT_M>Aliq. contributo Nov</SCRTEXT_M>
+     <SCRTEXT_L>Aliquota contributo novembre</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

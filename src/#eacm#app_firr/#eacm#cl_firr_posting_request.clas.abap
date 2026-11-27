@@ -26,12 +26,15 @@ CLASS /eacm/cl_firr_posting_request DEFINITION
       RETURNING VALUE(rs_result) TYPE ty_schedule_result
       RAISING /eacm/cx_eacm_posting.
 
+protected section.
   PRIVATE SECTION.
     CLASS-DATA gt_pending_selection TYPE tt_selection.
 ENDCLASS.
 
 
-CLASS /eacm/cl_firr_posting_request IMPLEMENTATION.
+
+CLASS /EACM/CL_FIRR_POSTING_REQUEST IMPLEMENTATION.
+
 
   METHOD enqueue.
     rv_count = NEW /eacm/cl_eacm_zprfirr_posting( )->count_status_requests( is_selection ).
@@ -114,4 +117,3 @@ CLASS /eacm/cl_firr_posting_request IMPLEMENTATION.
     ENDTRY.
   ENDMETHOD.
 ENDCLASS.
-

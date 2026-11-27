@@ -8,10 +8,14 @@ CLASS /eacm/cl_fisc_posting_apj DEFINITION
     INTERFACES if_apj_dt_defaults.
 
     DATA p_max TYPE i VALUE 20.
+protected section.
+private section.
 ENDCLASS.
 
 
-CLASS /eacm/cl_fisc_posting_apj IMPLEMENTATION.
+
+CLASS /EACM/CL_FISC_POSTING_APJ IMPLEMENTATION.
+
 
   METHOD if_apj_dt_defaults~fill_attribute_defaults.
     p_max = 300.
@@ -23,4 +27,3 @@ CLASS /eacm/cl_fisc_posting_apj IMPLEMENTATION.
       iv_max_requests = p_max ).
   ENDMETHOD.
 ENDCLASS.
-

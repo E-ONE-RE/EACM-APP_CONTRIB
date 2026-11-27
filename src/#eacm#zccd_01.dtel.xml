@@ -6,15 +6,15 @@
     <ROLLNAME>/EACM/ZCCD_01</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/KOEIN</DOMNAME>
-    <HEADLEN>16</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>15</SCRLEN2>
-    <SCRLEN3>16</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Company Share 01</DDTEXT>
-    <REPTEXT>Company Sh</REPTEXT>
-    <SCRTEXT_S>Company Sh</SCRTEXT_S>
-    <SCRTEXT_M>Company Share 0</SCRTEXT_M>
-    <SCRTEXT_L>Company Share 01</SCRTEXT_L>
+    <REPTEXT>Company Sh01</REPTEXT>
+    <SCRTEXT_S>Company S1</SCRTEXT_S>
+    <SCRTEXT_M>Jan Company Share</SCRTEXT_M>
+    <SCRTEXT_L>Jan Company Share</SCRTEXT_L>
     <DTELMASTER>E</DTELMASTER>
     <REFKIND>D</REFKIND>
     <ABAP_LANGUAGE_VERSION>5</ABAP_LANGUAGE_VERSION>
@@ -25,11 +25,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Quota Ditta 01</DDTEXT>
-     <REPTEXT>Quota Ditt</REPTEXT>
-     <SCRTEXT_S>Quota Ditt</SCRTEXT_S>
-     <SCRTEXT_M>Quota Ditta 01</SCRTEXT_M>
-     <SCRTEXT_L>Quota Ditta 01</SCRTEXT_L>
+     <DDTEXT>Quota società gennaio</DDTEXT>
+     <REPTEXT>Quota società gennaio</REPTEXT>
+     <SCRTEXT_S>Q.soc. Gen</SCRTEXT_S>
+     <SCRTEXT_M>Quota soc. Gen</SCRTEXT_M>
+     <SCRTEXT_L>Quota società gennaio</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

@@ -8,12 +8,15 @@ CLASS /eacm/cl_eacm_posting_job DEFINITION
       IMPORTING
         is_selection        TYPE /EACM/cl_eacm_zpren_posting_tm=>ty_selection
         iv_flush_api_log    TYPE abap_bool DEFAULT abap_false
+        iv_commit_each_success TYPE abap_bool DEFAULT abap_false
       RETURNING
         VALUE(rt_result)    TYPE /EACM/cl_eacm_zpren_posting_tm=>tt_post_result
       RAISING
         /eacm/cx_eacm_posting
         cx_http_dest_provider_error
         cx_web_http_client_error.
+protected section.
+private section.
 ENDCLASS.
 
 
@@ -45,7 +48,9 @@ CLASS /EACM/CL_EACM_POSTING_JOB IMPLEMENTATION.
           iv_text = 'Parametri obbligatori mancanti: BUKRS, BLDAT, BUDAT, BLART'.
     ENDIF.
 
-    rt_result = lo_service->execute( ls_selection ).
+    rt_result = lo_service->execute(
+      is_selection           = ls_selection
+      iv_commit_each_success = iv_commit_each_success ).
 
     IF iv_flush_api_log = abap_true.
       /eacm/cl_api_log=>flush( ).
@@ -58,4 +63,3 @@ CLASS /EACM/CL_EACM_POSTING_JOB IMPLEMENTATION.
     ENDIF.
   ENDMETHOD.
 ENDCLASS.
-

@@ -159,6 +159,8 @@ CLASS /eacm/cl_enasarco_calculation DEFINITION
         is_work           TYPE ty_work
         is_existing_zpren TYPE /eacm/zpren
         iv_zever_prec     TYPE /eacm/zpren-zever1
+        iv_zcalc_prec     TYPE /eacm/zpren-zecca1 "EM 28/7/2026
+        iv_zeff_prec     TYPE /eacm/zpren-zecef1 "EM 28/7/2026
       CHANGING
         cs_zpren          TYPE /eacm/zpren.
 
@@ -212,7 +214,7 @@ ENDCLASS.
 
 
 
-CLASS /eacm/cl_enasarco_calculation IMPLEMENTATION.
+CLASS /EACM/CL_ENASARCO_CALCULATION IMPLEMENTATION.
 
 
   METHOD add_agents_without_commissions.
@@ -303,23 +305,51 @@ CLASS /eacm/cl_enasarco_calculation IMPLEMENTATION.
     ENDIF.
 
     DATA(lt_zpr23) = read_companies_to_process( ).
+    DATA lt_zpr23_to_update TYPE STANDARD TABLE OF /eacm/zpr23 WITH EMPTY KEY.
+    DATA(lv_system_date) = cl_abap_context_info=>get_system_date( ).
 
     LOOP AT lt_zpr23 INTO DATA(ls_zpr23).
       IF validate_zpr23( ls_zpr23 ) = abap_false.
         CONTINUE.
       ENDIF.
-      DATA(lt_work) = create_work_table( ls_zpr23 ).
+      DATA(ls_zpr23_calc) = ls_zpr23.
+      ls_zpr23_calc-zccon = 'E'.
+      ls_zpr23_calc-zcimp = 'E'.
+      CLEAR ls_zpr23_calc-zcoco.
+      ls_zpr23_calc-zelin = mv_stcur.
+      ls_zpr23_calc-zelfi = mv_endcur.
+      ls_zpr23_calc-zperi = mv_endcur+4(2).
+
+      DATA(lt_work) = create_work_table( ls_zpr23_calc ).
       add_agents_without_commissions(
-        EXPORTING is_zpr23 = ls_zpr23
+        EXPORTING is_zpr23 = ls_zpr23_calc
         CHANGING  ct_work  = lt_work ).
 
 *      DELETE  lt_work WHERE lifnr <> '4002218629'. "XXXX ELIMINARE
 
       DATA(lt_zpren) = calculate_work_rows(
-        is_zpr23 = ls_zpr23
+        is_zpr23 = ls_zpr23_calc
         it_work  = lt_work ).
 
       APPEND LINES OF lt_zpren TO rs_result-zpren_to_save.
+
+      DATA(ls_zpr23_update) = VALUE /eacm/zpr23(
+        bukrs = ls_zpr23_calc-bukrs
+        zcoco = ls_zpr23_calc-zcoco
+        zelin = ls_zpr23_calc-zelin
+        zelfi = ls_zpr23_calc-zelfi
+        zperi = ls_zpr23_calc-zperi ).
+
+      IF lv_system_date+0(6) <= ls_zpr23_calc-zelfi.
+        CLEAR:
+          ls_zpr23_update-zccon,
+          ls_zpr23_update-zcimp.
+      ELSE.
+        ls_zpr23_update-zccon = 'S'.
+        ls_zpr23_update-zcimp = 'S'.
+      ENDIF.
+
+      APPEND ls_zpr23_update TO lt_zpr23_to_update.
     ENDLOOP.
 
     rs_result-has_error = xsdbool(
@@ -334,31 +364,9 @@ CLASS /eacm/cl_enasarco_calculation IMPLEMENTATION.
     DELETE ADJACENT DUPLICATES FROM rs_result-zpren_to_save
         COMPARING bukrs gjahr lifnr zcdaz.
 
-    IF rs_result-has_error = abap_false AND
-        mv_test_mode = abap_false.
-
-      CLEAR ls_zpr23-zcoco.
-
-      "Se è l'ultimo mese metto la 'S': tutti calcolati
-      IF mv_endcur < ls_zpr23-zelfi.
-        CLEAR:
-          ls_zpr23-zccon,
-          ls_zpr23-zcimp.
-      ELSE.
-        ls_zpr23-zccon = 'S'.
-        ls_zpr23-zcimp = 'S'.
-      ENDIF.
-
-      APPEND VALUE /eacm/zpr23(
-        bukrs = ls_zpr23-bukrs
-        zccon = ls_zpr23-zccon
-        zcimp = ls_zpr23-zcimp
-        zcoco = ls_zpr23-zcoco
-        zelin = ls_zpr23-zelin
-        zelfi = ls_zpr23-zelfi
-        zperi = ls_zpr23-zperi
-      ) TO rs_result-zpr23_to_update.
-
+    IF rs_result-has_error = abap_false
+    AND mv_test_mode = abap_false.
+      rs_result-zpr23_to_update = lt_zpr23_to_update.
     ENDIF.
 
   ENDMETHOD.
@@ -378,7 +386,11 @@ CLASS /eacm/cl_enasarco_calculation IMPLEMENTATION.
       ELSEIF is_zpr35-zdtin(4) <> ms_selection-gjahr.
         lv_trim = trunc( CONV i( is_zpr23-zelfi+4(2) ) / 3 ).
       ELSE.
-        lv_trim = trunc( ( CONV i( is_zpr23-zelfi+4(2) ) - CONV i( is_zpr35-zdtin+4(2) ) ) / 3 ) + 1.
+      "EM 30/7/2026
+      DATA lv_month TYPE i.
+        lv_month = CONV i( is_zpr23-zelfi+4(2) ).
+        lv_trim  = ( lv_month - 1 ) DIV 3 + 1.
+*        lv_trim = trunc( ( CONV i( is_zpr23-zelfi+4(2) ) - CONV i( is_zpr35-zdtin+4(2) ) ) / 3 ) + 1.
       ENDIF.
       rv_zimin = is_zpr21-zimin * lv_trim.
     ELSE.
@@ -569,6 +581,8 @@ CLASS /eacm/cl_enasarco_calculation IMPLEMENTATION.
     <zecca> = is_work-zimcoe * ( is_work-zpdit + is_work-zpage ) / 100.
 
     lv_tot_cal += <zecca>.
+    lv_tot_cal += iv_zcalc_prec. "EM 28/7/2026
+    lv_tot_eff += iv_zeff_prec. "EM 28/7/2026
 
     IF lv_tot_ver >= is_work-zimas.
       <zever> = 0.
@@ -604,7 +618,7 @@ CLASS /eacm/cl_enasarco_calculation IMPLEMENTATION.
     <zeccd> = <zever> - <zecag>.
 
     cs_zpren-zwaer = is_work-zwaen.
-    cs_zpren-name1 = is_work-name1.
+    CLEAR: cs_zpren-zcdaz, cs_zpren-name1.
 
     CASE ms_selection-monat.
       WHEN '01' OR '02' OR '03'.
@@ -659,13 +673,15 @@ CLASS /eacm/cl_enasarco_calculation IMPLEMENTATION.
     LOOP AT it_work INTO DATA(ls_work).
       DATA ls_existing TYPE /eacm/zpren.
       DATA lv_zever_prec TYPE /eacm/zpren-zever1.
+      DATA lv_zcalc_prec TYPE /eacm/zpren-zecca1.
+      DATA lv_zeff_prec TYPE /eacm/zpren-zecef1.
 
       SELECT SINGLE *
         FROM /eacm/zpren
         WHERE bukrs = @ls_work-bukrs
           AND gjahr = @ls_work-gjahr
           AND lifnr = @ls_work-lifnr
-          AND zcdaz = @ls_work-zcdaz
+          AND zcdaz = @space
         INTO @ls_existing.
 
       IF sy-subrc <> 0.
@@ -673,9 +689,7 @@ CLASS /eacm/cl_enasarco_calculation IMPLEMENTATION.
         ls_existing-bukrs = ls_work-bukrs.
         ls_existing-gjahr = ls_work-gjahr.
         ls_existing-lifnr = ls_work-lifnr.
-        ls_existing-zcdaz = ls_work-zcdaz.
         ls_existing-zwaer = ls_work-zwaen.
-        ls_existing-name1 = ls_work-name1.
 *        Da fare esternamente perchè da qui dumpa
 *        IF mv_test_mode = abap_false.
 *          INSERT /eacm/zpren FROM @ls_existing.
@@ -697,6 +711,8 @@ CLASS /eacm/cl_enasarco_calculation IMPLEMENTATION.
       DATA lv_gjahr_zever_prec TYPE gjahr.
       DATA lv_lifnr_zever_prec TYPE /eacm/zpraa-lifnr.
       lv_zever_prec = 0. "EM 20260724
+      lv_zcalc_prec = 0.
+      lv_zeff_prec = 0.
       IF ls_work-dt_cessato IS NOT INITIAL AND ls_work-dt_cessato < is_zpr23-zelfi(4) OR ls_work-zcodpre IS NOT INITIAL.
 
         IF ls_work-dt_cessato IS NOT INITIAL AND ls_work-dt_cessato < is_zpr23-zelfi(4).
@@ -711,18 +727,34 @@ CLASS /eacm/cl_enasarco_calculation IMPLEMENTATION.
           lv_lifnr_zever_prec = ls_work-lifnr.
         ENDIF.
 
-        SELECT SINGLE zever1, zever2, zever3                "#EC WARNOK
+*        SELECT SINGLE zever1, zever2, zever3                "#EC WARNOK
+        SELECT SINGLE *   "#EC CI_ALL_FIELDS_NEEDED
           FROM /eacm/zpren
           WHERE bukrs = @ls_work-bukrs
             AND gjahr = @lv_gjahr_zever_prec
             AND lifnr = @lv_lifnr_zever_prec
+            AND zcdaz = @space
           INTO @DATA(ls_previous_supplier).
         IF sy-subrc = 0.
-          lv_zever_prec = ls_previous_supplier-zever1 + ls_previous_supplier-zever2 + ls_previous_supplier-zever3.
+*          lv_zever_prec = ls_previous_supplier-zever1 + ls_previous_supplier-zever2 + ls_previous_supplier-zever3.
+          lv_zever_prec = ls_previous_supplier-zever1
+              + ls_previous_supplier-zever2
+              + ls_previous_supplier-zever3
+              + ls_previous_supplier-zever4.
+          lv_zcalc_prec = ls_previous_supplier-zecca1
+              + ls_previous_supplier-zecca2
+              + ls_previous_supplier-zecca3
+              + ls_previous_supplier-zecca4.
+          lv_zeff_prec = ls_previous_supplier-zecef1
+              + ls_previous_supplier-zecef2
+              + ls_previous_supplier-zecef3
+              + ls_previous_supplier-zecef4.
         ENDIF.
       ENDIF.
       "\RC20260723
 
+      " ZPREN e' gestita per fornitore, senza codice agente e ragione sociale.
+      CLEAR: ls_existing-zcdaz, ls_existing-name1.
       DATA(ls_new) = ls_existing.
       calculate_row_amounts(
         EXPORTING
@@ -730,6 +762,8 @@ CLASS /eacm/cl_enasarco_calculation IMPLEMENTATION.
           is_work = ls_work
           is_existing_zpren = ls_existing
           iv_zever_prec = lv_zever_prec
+          iv_zcalc_prec = lv_zcalc_prec  "EM 28/7/2026
+          iv_zeff_prec = lv_zeff_prec  "EM 28/7/2026
         CHANGING
           cs_zpren = ls_new ).
 
@@ -1046,9 +1080,10 @@ CLASS /eacm/cl_enasarco_calculation IMPLEMENTATION.
     cs_work-znoena = ls_zpraa-znoena.
     cs_work-lifnr = ls_zpraa-lifnr.
 
-    SELECT SINGLE name1 FROM /eacm/zpraa
-      WHERE zcdaz = @lv_zcdaz
-      INTO @cs_work-name1.
+* 25/11/2026: si ricava nella cds view da bp_cache
+*    SELECT SINGLE name1 FROM /eacm/zpraa
+*      WHERE zcdaz = @lv_zcdaz
+*      INTO @cs_work-name1.
 
     "/ RC20260723
     SELECT SINGLE *                           "#EC CI_ALL_FIELDS_NEEDED
@@ -1077,7 +1112,7 @@ CLASS /eacm/cl_enasarco_calculation IMPLEMENTATION.
       iv_zcdaz = lv_zcdaz
       iv_end_date = mv_end_date ).
 
-    SELECT SINGLE *
+    SELECT SINGLE * "#EC CI_ALL_FIELDS_NEEDED
       FROM /eacm/zpr22
       WHERE ztcon = 'EN'
         AND ztsoc = @cs_work-ztsoc
@@ -1085,7 +1120,7 @@ CLASS /eacm/cl_enasarco_calculation IMPLEMENTATION.
         AND gjahr = @lv_gjahr "@ms_selection-gjahr RC20260723
       INTO @DATA(ls_zpr22).
     IF sy-subrc <> 0.
-      SELECT SINGLE *
+      SELECT SINGLE * "#EC CI_ALL_FIELDS_NEEDED
         FROM /eacm/zpr22
         WHERE ztcon = 'EN'
           AND ztsoc = @cs_work-ztsoc
@@ -1172,7 +1207,6 @@ CLASS /eacm/cl_enasarco_calculation IMPLEMENTATION.
     SELECT bukrs, zelin, zelfi, zcoco, zccon, zcimp, zperi
       FROM /eacm/zpr23
       WHERE bukrs IN @ms_selection-bukrs_range
-      AND zelfi = @mv_endcur
       INTO TABLE @rt_zpr23.
 
     IF rt_zpr23 IS INITIAL.
@@ -1180,14 +1214,6 @@ CLASS /eacm/cl_enasarco_calculation IMPLEMENTATION.
       RETURN.
     ENDIF.
 
-    LOOP AT rt_zpr23 ASSIGNING FIELD-SYMBOL(<ls_zpr23>).
-      <ls_zpr23>-zccon = 'E'.
-      <ls_zpr23>-zcimp = 'E'.
-      CLEAR <ls_zpr23>-zcoco.
-      <ls_zpr23>-zelin = mv_stcur.
-      <ls_zpr23>-zelfi = mv_endcur.
-      <ls_zpr23>-zperi = mv_endcur+4(2).
-    ENDLOOP.
   ENDMETHOD.
 
 
@@ -1306,5 +1332,4 @@ CLASS /eacm/cl_enasarco_calculation IMPLEMENTATION.
 
   ENDMETHOD.
 ENDCLASS.
-
 

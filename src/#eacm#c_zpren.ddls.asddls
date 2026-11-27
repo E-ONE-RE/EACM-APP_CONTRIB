@@ -3,14 +3,20 @@
 @EndUserText.label: 'Enasarco'
 @Metadata.ignorePropagatedAnnotations: true
 define root view entity /EACM/C_ZPREN 
+  provider contract transactional_query
 as projection on /EACM/R_ZPREN
+  association [1..1] to /EACM/R_ZPREN as _BaseEntity on $projection.Bukrs = _BaseEntity.Bukrs and $projection.Gjahr = _BaseEntity.Gjahr and $projection.Lifnr = _BaseEntity.Lifnr and $projection.Zcdaz = _BaseEntity.Zcdaz
 {
     key Bukrs,
     key Gjahr,
     key Lifnr,
     key Zcdaz,
-    Name1 ,
+    Name1,
     Zwaer,
+  @Semantics.amount.currencyCode: 'Zwaer'
+  TotaleVersato,
+  @Semantics.amount.currencyCode: 'Zwaer'
+  TotaleMaturato,    
   @Semantics.amount.currencyCode: 'Zwaer'
     Zemat01,
   @Semantics.amount.currencyCode: 'Zwaer'
@@ -235,4 +241,6 @@ as projection on /EACM/R_ZPREN
     ChangedBy,
     ChangedAt,
     LocalLastChangedAt
+,
+  _BaseEntity
 }

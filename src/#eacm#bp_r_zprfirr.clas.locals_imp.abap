@@ -107,6 +107,8 @@ CLASS lhc_rzprfirr IMPLEMENTATION.
           ls_update-Ztpmf = ls_firr-ztpmf.
           ls_update-Zfbuto = ls_firr-zfbuto.
           ls_update-Mesi = ls_firr-mesi.
+          ls_update-Waersc = ls_firr-waersc.
+          ls_update-Zfpmatc = ls_firr-zfpmatc.
 
           ls_update-%control-Lifnr = if_abap_behv=>mk-on.
           ls_update-%control-Waerk = if_abap_behv=>mk-on.
@@ -115,6 +117,8 @@ CLASS lhc_rzprfirr IMPLEMENTATION.
           ls_update-%control-Ztpmf = if_abap_behv=>mk-on.
           ls_update-%control-Zfbuto = if_abap_behv=>mk-on.
           ls_update-%control-Mesi = if_abap_behv=>mk-on.
+          ls_update-%control-Waersc = if_abap_behv=>mk-on.
+          ls_update-%control-Zfpmatc = if_abap_behv=>mk-on.
 
           DO ls_engine_result-period-period_field_index TIMES.
             DATA(lv_period_index) = CONV string( sy-index ).
@@ -196,6 +200,44 @@ CLASS lhc_rzprfirr IMPLEMENTATION.
             ls_create-%control-Vkorg = if_abap_behv=>mk-on.
             ls_create-%control-Gjahr = if_abap_behv=>mk-on.
             ls_create-%control-Zcdaz = if_abap_behv=>mk-on.
+
+            " MOVE-CORRESPONDING trasferisce i valori, ma i control della
+            " struttura CREATE devono essere valorizzati esplicitamente:
+            " senza di essi RAP crea la riga lasciando gli importi a zero.
+            ls_create-%control-Lifnr = if_abap_behv=>mk-on.
+            ls_create-%control-Waerk = if_abap_behv=>mk-on.
+            ls_create-%control-Zfpmat = if_abap_behv=>mk-on.
+            ls_create-%control-Ztprc = if_abap_behv=>mk-on.
+            ls_create-%control-Ztpmf = if_abap_behv=>mk-on.
+            ls_create-%control-Zfbuto = if_abap_behv=>mk-on.
+            ls_create-%control-Mesi = if_abap_behv=>mk-on.
+            ls_create-%control-Waersc = if_abap_behv=>mk-on.
+            ls_create-%control-Zfpmatc = if_abap_behv=>mk-on.
+
+            DO ls_engine_result-period-period_field_index TIMES.
+              lv_period_index = CONV string( sy-index ).
+
+              UNASSIGN <ctrl_field>.
+              ASSIGN COMPONENT |Zfpmat{ lv_period_index }|
+                OF STRUCTURE ls_create-%control TO <ctrl_field>.
+              IF <ctrl_field> IS ASSIGNED.
+                <ctrl_field> = if_abap_behv=>mk-on.
+              ENDIF.
+
+              UNASSIGN <ctrl_field>.
+              ASSIGN COMPONENT |Zfbuto{ lv_period_index }|
+                OF STRUCTURE ls_create-%control TO <ctrl_field>.
+              IF <ctrl_field> IS ASSIGNED.
+                <ctrl_field> = if_abap_behv=>mk-on.
+              ENDIF.
+
+              UNASSIGN <ctrl_field>.
+              ASSIGN COMPONENT |Ztprc{ lv_period_index }|
+                OF STRUCTURE ls_create-%control TO <ctrl_field>.
+              IF <ctrl_field> IS ASSIGNED.
+                <ctrl_field> = if_abap_behv=>mk-on.
+              ENDIF.
+            ENDDO.
 
             READ TABLE lt_create ASSIGNING FIELD-SYMBOL(<existing_create>)
               WITH TABLE KEY entity COMPONENTS
@@ -582,4 +624,5 @@ CLASS lsc_/EACM/R_ZPRFIRR IMPLEMENTATION.
     /eacm/cl_firr_posting_request=>save_pending( ).
   ENDMETHOD.
 ENDCLASS.
+
 

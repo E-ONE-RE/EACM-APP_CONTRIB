@@ -1,0 +1,72 @@
+managed implementation in class /EACM/BP_R_ZPSTATO unique;
+strict ( 2 );
+with draft;
+extensible;
+define behavior for /EACM/R_ZPSTATO alias /eacm/rZpstato
+persistent table /EACM/ZPSTATO
+extensible
+draft table /EACM/ZPSTATO_D
+etag master ChangedAt
+lock master total etag ChangedAt
+authorization master( global )
+{
+  field ( mandatory : create )
+   Bukrs,
+   Gjahr,
+   Lifnr,
+   Monat;
+
+  field ( readonly )
+   CreatedBy,
+   CreatedAt,
+   ChangedBy,
+   ChangedAt;
+
+  field ( readonly : update )
+   Bukrs,
+   Gjahr,
+   Lifnr,
+   Monat;
+
+
+  create;
+  update;
+  delete;
+
+  draft action Activate optimized;
+  draft action Discard;
+  draft action Edit;
+  draft action Resume;
+  draft determine action Prepare;
+
+  mapping for /EACM/ZPSTATO corresponding extensible
+  {
+    Bukrs = BUKRS;
+    Gjahr = GJAHR;
+    Lifnr = LIFNR;
+    Monat = MONAT;
+    Status = STATUS;
+    Bldat = BLDAT;
+    Budat = BUDAT;
+    Blart = BLART;
+    Ztpag = ZTPAG;
+    PaFratt = PA_FRATT;
+    PZuonr = P_ZUONR;
+    Kokrs = KOKRS;
+    PaTest = PA_TEST;
+    PostZcdaz = POST_ZCDAZ;
+    PeriodType = PERIOD_TYPE;
+    PeriodNo = PERIOD_NO;
+    ZeconField = ZECON_FIELD;
+    Xblnr = XBLNR;
+    XblnrGjahr = XBLNR_GJAHR;
+    Belnr = BELNR;
+    BelnrGjahr = BELNR_GJAHR;
+    CreatedBy = CREATED_BY;
+    CreatedAt = CREATED_AT;
+    ChangedBy = CHANGED_BY;
+    ChangedAt = CHANGED_AT;
+    LastMessage = LAST_MESSAGE;
+  }
+
+}

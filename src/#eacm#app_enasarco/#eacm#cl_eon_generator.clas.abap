@@ -1,4 +1,4 @@
-CLASS /EACM/CL_EON_GENERATOR DEFINITION
+CLASS /eacm/cl_eon_generator DEFINITION
   PUBLIC
   FINAL
   CREATE PUBLIC.
@@ -14,7 +14,7 @@ CLASS /EACM/CL_EON_GENERATOR DEFINITION
       tt_file_lines TYPE STANDARD TABLE OF string WITH EMPTY KEY.
 
     METHODS generate
-      IMPORTING is_selection        TYPE /EACM/A_EON_PAR
+      IMPORTING is_selection        TYPE /eacm/a_eon_par
       EXPORTING et_file_lines       TYPE tt_file_lines
                 et_cessati_lines    TYPE tt_file_lines
                 et_messages         TYPE tt_messages
@@ -88,7 +88,7 @@ CLASS /EACM/CL_EON_GENERATOR DEFINITION
       END OF ty_record3,
 
       BEGIN OF ty_rec2,
-        zcdaz TYPE /eacm/zpraa-zcdaz,
+        zcdaz  TYPE /eacm/zpraa-zcdaz,
         mtagen TYPE /eacm/zprsc-zmena,
         cdfisc TYPE /eacm/zprsc-stcd1,
         cfiscs TYPE /eacm/zprsc-stcd1,
@@ -101,7 +101,7 @@ CLASS /EACM/CL_EON_GENERATOR DEFINITION
         tpreco TYPE c LENGTH 1,
         dtiniz TYPE /eacm/zpr35-zdtfr,
         ragsoa TYPE c LENGTH 60,
-        zppar TYPE n LENGTH 5,
+        zppar  TYPE n LENGTH 5,
         tipom1 TYPE c LENGTH 1,
         tipom2 TYPE c LENGTH 1,
         tipom3 TYPE c LENGTH 1,
@@ -116,8 +116,8 @@ CLASS /EACM/CL_EON_GENERATOR DEFINITION
       BEGIN OF ty_agent,
         zcdaz TYPE /eacm/zpraa-zcdaz,
         ztsoc TYPE /eacm/zpraa-ztsoc,
-        erdat  TYPE /eacm/zpraa-erdat,
-        name1  TYPE /eacm/zpraa-name1,
+        erdat TYPE /eacm/zpraa-erdat,
+        name1 TYPE /eacm/zpraa-name1,
       END OF ty_agent,
 
       tt_rec2         TYPE STANDARD TABLE OF ty_rec2 WITH EMPTY KEY,
@@ -125,33 +125,34 @@ CLASS /EACM/CL_EON_GENERATOR DEFINITION
       tt_r_zcdaz      TYPE RANGE OF /eacm/zpraa-zcdaz,
       tt_r_ztpag      TYPE RANGE OF /eacm/zpraa-ztpag,
       ty_row_counter  TYPE n LENGTH 4,
+      ty_amount_numc  TYPE n LENGTH 12,
       ty_externaldate TYPE c LENGTH 8.
 
     METHODS append_eon_record2
-      IMPORTING is_selection      TYPE /EACM/A_EON_PAR
-                is_rec2           TYPE ty_rec2
-                iv_quarter_end    TYPE d
-                iv_split_cessati  TYPE abap_bool
-      CHANGING  ct_file_lines     TYPE tt_file_lines
-                ct_cessati_lines  TYPE tt_file_lines
-                cv_file_row       TYPE ty_row_counter
-                cv_cessati_row    TYPE ty_row_counter
-                cv_file_tot1      TYPE /eacm/zpren-zfbuto
-                cv_file_tot2      TYPE /eacm/zpren-zfbuto
-                cv_file_tot3      TYPE /eacm/zpren-zfbuto
-                cv_file_tot4      TYPE /eacm/zpren-zfbuto
-                cv_cessati_tot1   TYPE /eacm/zpren-zfbuto
-                cv_cessati_tot2   TYPE /eacm/zpren-zfbuto
-                cv_cessati_tot3   TYPE /eacm/zpren-zfbuto
-                cv_cessati_tot4   TYPE /eacm/zpren-zfbuto.
+      IMPORTING is_selection     TYPE /eacm/a_eon_par
+                is_rec2          TYPE ty_rec2
+                iv_quarter_end   TYPE d
+                iv_split_cessati TYPE abap_bool
+      CHANGING  ct_file_lines    TYPE tt_file_lines
+                ct_cessati_lines TYPE tt_file_lines
+                cv_file_row      TYPE ty_row_counter
+                cv_cessati_row   TYPE ty_row_counter
+                cv_file_tot1     TYPE /eacm/zpren-zfbuto
+                cv_file_tot2     TYPE /eacm/zpren-zfbuto
+                cv_file_tot3     TYPE /eacm/zpren-zfbuto
+                cv_file_tot4     TYPE /eacm/zpren-zfbuto
+                cv_cessati_tot1  TYPE /eacm/zpren-zfbuto
+                cv_cessati_tot2  TYPE /eacm/zpren-zfbuto
+                cv_cessati_tot3  TYPE /eacm/zpren-zfbuto
+                cv_cessati_tot4  TYPE /eacm/zpren-zfbuto.
 
     METHODS get_quarter_dates
-      IMPORTING iv_gjahr       TYPE /eacm/zpren-gjahr
-                iv_trimes      TYPE c
-      EXPORTING ev_start       TYPE d
-                ev_end         TYPE d
-                ev_start_text  TYPE ty_externaldate
-                ev_end_text    TYPE ty_externaldate.
+      IMPORTING iv_gjahr      TYPE /eacm/zpren-gjahr
+                iv_trimes     TYPE c
+      EXPORTING ev_start      TYPE d
+                ev_end        TYPE d
+                ev_start_text TYPE ty_externaldate
+                ev_end_text   TYPE ty_externaldate.
 
     METHODS is_valid_zprcn
       IMPORTING iv_zcdaz        TYPE /eacm/zpraa-zcdaz
@@ -168,8 +169,12 @@ CLASS /EACM/CL_EON_GENERATOR DEFINITION
       IMPORTING iv_date        TYPE d
       RETURNING VALUE(rv_date) TYPE ty_externaldate.
 
+    METHODS amount_to_numc
+      IMPORTING iv_amount       TYPE /eacm/zpren-zemat1
+      RETURNING VALUE(rv_value) TYPE ty_amount_numc.
+
     METHODS eon_file_name
-      IMPORTING is_selection       TYPE /EACM/A_EON_PAR
+      IMPORTING is_selection       TYPE /eacm/a_eon_par
       RETURNING VALUE(rv_filename) TYPE string.
 
     METHODS record1_to_line
@@ -185,7 +190,11 @@ CLASS /EACM/CL_EON_GENERATOR DEFINITION
       RETURNING VALUE(rv_line) TYPE string.
 ENDCLASS.
 
+
+
 CLASS /EACM/CL_EON_GENERATOR IMPLEMENTATION.
+
+
   METHOD generate.
 
     CLEAR:
@@ -326,7 +335,6 @@ CLASS /EACM/CL_EON_GENERATOR IMPLEMENTATION.
       FIELDS bukrs, gjahr, lifnr, zcdaz, zemat1, zemat2, zemat3, zemat4
       WHERE bukrs = @ls_selection-bukrs
         AND gjahr = @ls_selection-gjahr
-        AND ( @lv_filter_zcdaz = @abap_false OR zcdaz IN @lr_zcdaz_filter )
       ORDER BY lifnr
       INTO TABLE @DATA(lt_zpren).
 
@@ -351,6 +359,7 @@ CLASS /EACM/CL_EON_GENERATOR IMPLEMENTATION.
       ENDIF.
 
       DATA lr_soci TYPE tt_r_zcdaz.
+      FREE lr_soci.
       SELECT FROM /eacm/zpraa
         FIELDS zcdaz
         WHERE lifnr = @ls_zpren-lifnr
@@ -358,21 +367,21 @@ CLASS /EACM/CL_EON_GENERATOR IMPLEMENTATION.
         INTO TABLE @DATA(lt_soci_cdaz).
 
       LOOP AT lt_soci_cdaz INTO DATA(lv_socio_zcdaz).
-        APPEND VALUE #( sign = 'I' option = 'EQ' low = lv_socio_zcdaz ) TO lr_soci.
+        APPEND VALUE #( sign = 'I' option = 'EQ' low = lv_socio_zcdaz-zcdaz ) TO lr_soci.
       ENDLOOP.
 
       DATA ls_agent TYPE ty_agent.
       CLEAR ls_agent.
 
-      IF ls_zpren-zcdaz IS NOT INITIAL.
+      IF ls_zpren-zcdaz IS NOT INITIAL
+      AND ( lv_filter_zcdaz = abap_false OR ls_zpren-zcdaz IN lr_zcdaz_filter ).
         SELECT SINGLE FROM /eacm/zpraa
           FIELDS zcdaz, ztsoc, erdat, name1
           WHERE zcdaz = @ls_zpren-zcdaz
             AND ( @lv_filter_ztpag = @abap_false OR ztpag IN @lr_ztpag_filter )
           INTO @ls_agent.
-      ENDIF.
 
-      IF ls_agent-zcdaz IS INITIAL.
+      ELSE.
         SELECT SINGLE FROM /eacm/zpraa AS a
           INNER JOIN /eacm/zpr35 AS b ON a~zcdaz = b~zcdaz
           FIELDS a~zcdaz, a~ztsoc, a~erdat, a~name1
@@ -382,42 +391,42 @@ CLASS /EACM/CL_EON_GENERATOR IMPLEMENTATION.
             AND ( @lv_filter_zcdaz = @abap_false OR a~zcdaz IN @lr_zcdaz_filter )
             AND b~zdtfr = '00000000'
           INTO @ls_agent.
-      ENDIF.
 
-      IF ls_agent-zcdaz IS INITIAL.
-        SELECT SINGLE FROM /eacm/zpraa AS a
-          INNER JOIN /eacm/zpr35 AS b ON a~zcdaz = b~zcdaz
-          FIELDS a~zcdaz, a~ztsoc, a~erdat, a~name1
-          WHERE a~erdat <= @lv_quarter_end
-            AND a~lifnr = @ls_zpren-lifnr
-            AND ( @lv_filter_ztpag = @abap_false OR a~ztpag IN @lr_ztpag_filter )
-            AND ( @lv_filter_zcdaz = @abap_false OR a~zcdaz IN @lr_zcdaz_filter )
-            AND b~zdtfr <> '00000000'
-          INTO @ls_agent.
-      ENDIF.
+        IF ls_agent-zcdaz IS INITIAL.
+          SELECT SINGLE FROM /eacm/zpraa AS a
+            INNER JOIN /eacm/zpr35 AS b ON a~zcdaz = b~zcdaz
+            FIELDS a~zcdaz, a~ztsoc, a~erdat, a~name1
+            WHERE a~erdat <= @lv_quarter_end
+              AND a~lifnr = @ls_zpren-lifnr
+              AND ( @lv_filter_ztpag = @abap_false OR a~ztpag IN @lr_ztpag_filter )
+              AND ( @lv_filter_zcdaz = @abap_false OR a~zcdaz IN @lr_zcdaz_filter )
+              AND b~zdtfr <> '00000000'
+            INTO @ls_agent.
+        ENDIF.
 
-      IF ls_agent-zcdaz IS INITIAL.
-        SELECT SINGLE FROM /eacm/zpraa AS a
-          INNER JOIN /eacm/zpr35 AS b ON a~zcdaz = b~zcdaz
-          FIELDS a~zcdaz, a~ztsoc, a~erdat, a~name1
-          WHERE a~erdat <= @lv_quarter_end
-            AND a~zcodpre = @ls_zpren-lifnr
-            AND ( @lv_filter_ztpag = @abap_false OR a~ztpag IN @lr_ztpag_filter )
-            AND ( @lv_filter_zcdaz = @abap_false OR a~zcdaz IN @lr_zcdaz_filter )
-            AND b~zdtfr = '00000000'
-          INTO @ls_agent.
-      ENDIF.
+        IF ls_agent-zcdaz IS INITIAL.
+          SELECT SINGLE FROM /eacm/zpraa AS a
+            INNER JOIN /eacm/zpr35 AS b ON a~zcdaz = b~zcdaz
+            FIELDS a~zcdaz, a~ztsoc, a~erdat, a~name1
+            WHERE a~erdat <= @lv_quarter_end
+              AND a~zcodpre = @ls_zpren-lifnr
+              AND ( @lv_filter_ztpag = @abap_false OR a~ztpag IN @lr_ztpag_filter )
+              AND ( @lv_filter_zcdaz = @abap_false OR a~zcdaz IN @lr_zcdaz_filter )
+              AND b~zdtfr = '00000000'
+            INTO @ls_agent.
+        ENDIF.
 
-      IF ls_agent-zcdaz IS INITIAL.
-        SELECT SINGLE FROM /eacm/zpraa AS a
-          INNER JOIN /eacm/zpr35 AS b ON a~zcdaz = b~zcdaz
-          FIELDS a~zcdaz, a~ztsoc, a~erdat, a~name1
-          WHERE a~erdat <= @lv_quarter_end
-            AND a~zcodpre = @ls_zpren-lifnr
-            AND ( @lv_filter_ztpag = @abap_false OR a~ztpag IN @lr_ztpag_filter )
-            AND ( @lv_filter_zcdaz = @abap_false OR a~zcdaz IN @lr_zcdaz_filter )
-            AND b~zdtfr <> '00000000'
-          INTO @ls_agent.
+        IF ls_agent-zcdaz IS INITIAL.
+          SELECT SINGLE FROM /eacm/zpraa AS a
+            INNER JOIN /eacm/zpr35 AS b ON a~zcdaz = b~zcdaz
+            FIELDS a~zcdaz, a~ztsoc, a~erdat, a~name1
+            WHERE a~erdat <= @lv_quarter_end
+              AND a~zcodpre = @ls_zpren-lifnr
+              AND ( @lv_filter_ztpag = @abap_false OR a~ztpag IN @lr_ztpag_filter )
+              AND ( @lv_filter_zcdaz = @abap_false OR a~zcdaz IN @lr_zcdaz_filter )
+              AND b~zdtfr <> '00000000'
+            INTO @ls_agent.
+        ENDIF.
       ENDIF.
 
       IF ls_agent-zcdaz IS INITIAL.
@@ -444,9 +453,10 @@ CLASS /EACM/CL_EON_GENERATOR IMPLEMENTATION.
             WHERE erdat <= @lv_quarter_end
               AND lifnr = @ls_zpren-lifnr
               AND zcdaz <> @ls_agent-zcdaz
+            ORDER BY zcdaz
             INTO TABLE @DATA(lt_alt_agents).
 
-          LOOP AT lt_alt_agents INTO DATA(lv_alt_zcdaz).
+          LOOP AT lt_alt_agents INTO DATA(lv_alt_zcdaz). "#EC CI_NOORDER
             lv_contract_valid = is_valid_zprcn(
               iv_zcdaz        = lv_alt_zcdaz-zcdaz
               iv_bukrs        = ls_selection-bukrs
@@ -466,7 +476,7 @@ CLASS /EACM/CL_EON_GENERATOR IMPLEMENTATION.
       DATA lv_tman2 TYPE /eacm/prcn-ztman.
       CLEAR lv_tman2.
 
-      SELECT SINGLE FROM /eacm/prcn
+      SELECT SINGLE FROM /eacm/prcn                         "#EC WARNOK
         FIELDS ztman
         WHERE bukrs = @ls_selection-bukrs
           AND zcdaz = @ls_agent-zcdaz
@@ -474,7 +484,7 @@ CLASS /EACM/CL_EON_GENERATOR IMPLEMENTATION.
         INTO @lv_tman2.
 
       IF sy-subrc <> 0.
-        SELECT SINGLE FROM /eacm/prcn
+        SELECT SINGLE FROM /eacm/prcn                       "#EC WARNOK
           FIELDS ztman
           WHERE bukrs = @ls_selection-bukrs
             AND zcdaz = @ls_agent-zcdaz
@@ -482,12 +492,8 @@ CLASS /EACM/CL_EON_GENERATOR IMPLEMENTATION.
           INTO @lv_tman2.
       ENDIF.
 
-DATA: lv_tman TYPE c.
-       if  lv_tman2 = 'ES'.
-        lv_tman = 'M' .
-       ELSE .
-        lv_tman = 'P' .
-       endif.
+      DATA lv_tman TYPE c LENGTH 1.
+      lv_tman = COND #( WHEN lv_tman2 = 'ES' THEN 'M' ELSE 'P' ).
 
       DATA: BEGIN OF ls_zpr35,
               zmena TYPE /eacm/zpr35-zmena,
@@ -495,13 +501,31 @@ DATA: lv_tman TYPE c.
               zdtin TYPE /eacm/zpr35-zdtin,
             END OF ls_zpr35.
 
-      SELECT SINGLE FROM /eacm/zpr35
+*/********************************************************************
+*      SELECT SINGLE FROM /eacm/zpr35
+*        FIELDS zmena, zdtfr, zdtin
+*        WHERE bukrs = @ls_selection-bukrs
+*          AND zcdaz = @ls_agent-zcdaz
+*        INTO @ls_zpr35.
+      CLEAR ls_zpr35.
+      SELECT FROM /eacm/zpr35
         FIELDS zmena, zdtfr, zdtin
-        WHERE bukrs = @ls_selection-bukrs
-          AND zcdaz = @ls_agent-zcdaz
-        INTO @ls_zpr35.
+        WHERE bukrs = '9730'
+          AND zmena = '30398705'
+        INTO @DATA(lsc_zpr35).
 
-      IF sy-subrc <> 0.
+        ls_zpr35-zmena = lsc_zpr35-zmena.
+        IF ls_zpr35-zdtin = 0 OR lsc_zpr35-zdtin < ls_zpr35-zdtin.
+          ls_zpr35-zdtin = lsc_zpr35-zdtin.
+        ENDIF.
+        IF lsc_zpr35-zdtfr = 0 OR lsc_zpr35-zdtfr > ls_zpr35-zdtfr.
+          ls_zpr35-zdtfr = lsc_zpr35-zdtfr.
+        ENDIF.
+
+      ENDSELECT.
+*\********************************************************************
+
+      IF ls_zpr35 is INITIAL.
         APPEND VALUE #(
           msgty = 'W'
           text  = |Dati ENASARCO mancanti in /EACM/ZPR35 per agente { ls_agent-zcdaz }, fornitore { ls_zpren-lifnr }.| )
@@ -557,17 +581,34 @@ DATA: lv_tman TYPE c.
 *        WHERE Supplier = @ls_zpren-lifnr
 *        INTO @ls_rec2-cdfisc.
 
-      select single stcd1
-         from /eacm/bp_cache
-         where business_partner = @ls_zpren-lifnr
+      SELECT SINGLE stcd1
+         FROM /eacm/bp_cache
+         WHERE business_partner = @ls_zpren-lifnr
          INTO @ls_rec2-cdfisc.
 
-      IF sy-subrc <> 0.
-        APPEND VALUE #(
-          msgty = 'W'
-          text  = |Fornitore { ls_zpren-lifnr } non trovato in /eacm/bp_cache.| )
-          TO et_messages.
-      ELSEIF ls_rec2-cdfisc IS INITIAL.
+      IF ls_rec2-cdfisc IS INITIAL.
+        TRY.
+            DATA(ls) = NEW /eacm/cl_api_business_partner( )->read_with_tax_numbers( ls_zpren-lifnr ).
+          CATCH /eacm/cx_api_error ##NO_HANDLER.
+        ENDTRY.
+
+*    ls-vat_number     " Partita IVA    (BPTaxType IT0)
+*    ls-tax_code       " Codice Fiscale (BPTaxType IT1/IT2/IT3)
+*    Ls-tax_numbers " Tavola completa: tax_type / tax_number / tax_long_number
+        IF ls-tax_code IS NOT INITIAL.
+          ls_rec2-cdfisc = ls-tax_code.
+        ELSE.
+          ls_rec2-cdfisc = ls-vat_number.
+        ENDIF.
+      ENDIF.
+
+      IF ls_rec2-cdfisc IS INITIAL.
+        READ TABLE ls-tax_numbers INDEX 1 INTO DATA(ls_tax_number).
+        IF sy-subrc = 0.
+          ls_rec2-cdfisc = ls_tax_number-tax_number.
+        ENDIF.
+      ENDIF.
+      IF ls_rec2-cdfisc IS INITIAL.
         APPEND VALUE #(
           msgty = 'W'
           text  = |Codice fiscale mancante per fornitore { ls_zpren-lifnr }.| )
@@ -696,7 +737,7 @@ DATA: lv_tman TYPE c.
           ENDIF.
 
           DATA(ls_partner_rec2) = ls_partner_base.
-          ls_partner_rec2-zppar = ls_partner-zppar.
+          ls_partner_rec2-zppar = ls_partner-zppar * 100. "la % viene espressa con 5 numeri di cui 3 interi e 2 decimali senz separatore
           ls_partner_rec2-cdfisc = pad_left_zero( iv_value = ls_partner-stcd1 iv_length = 11 ).
           ls_partner_rec2-mtagen = pad_left_zero( iv_value = ls_partner-zmena iv_length = 8 ).
           ls_partner_rec2-ragsoa = ls_partner-name1.
@@ -805,24 +846,25 @@ DATA: lv_tman TYPE c.
       trcorr = ls_selection-trimes
       tpfond = COND #( WHEN ls_selection-firr = abap_true THEN 'F' ELSE 'P' )
       pditta = pad_left_zero( iv_value = ls_selection-ditta iv_length = 8 )
-      toimp1 = lv_file_tot1
-      toimp2 = lv_file_tot2
-      toimp3 = lv_file_tot3
-      toimp4 = lv_file_tot4 ).
+      toimp1 = amount_to_numc( lv_file_tot1 )
+      toimp2 = amount_to_numc( lv_file_tot2 )
+      toimp3 = amount_to_numc( lv_file_tot3 )
+      toimp4 = amount_to_numc( lv_file_tot4 ) ).
 
     APPEND record3_to_line( ls_record3 ) TO et_file_lines.
 
     IF ls_selection-SplitCessati = abap_true.
       DATA(ls_record3_cessati) = ls_record3.
-      ls_record3_cessati-toimp1 = lv_cessati_tot1.
-      ls_record3_cessati-toimp2 = lv_cessati_tot2.
-      ls_record3_cessati-toimp3 = lv_cessati_tot3.
-      ls_record3_cessati-toimp4 = lv_cessati_tot4.
+      ls_record3_cessati-toimp1 = amount_to_numc( lv_cessati_tot1 ).
+      ls_record3_cessati-toimp2 = amount_to_numc( lv_cessati_tot2 ).
+      ls_record3_cessati-toimp3 = amount_to_numc( lv_cessati_tot3 ).
+      ls_record3_cessati-toimp4 = amount_to_numc( lv_cessati_tot4 ).
 
       APPEND record3_to_line( ls_record3_cessati ) TO et_cessati_lines.
     ENDIF.
 
   ENDMETHOD.
+
 
   METHOD append_eon_record2.
 
@@ -845,10 +887,10 @@ DATA: lv_tman TYPE c.
       tipom2 = is_rec2-tipom2
       tipom3 = is_rec2-tipom3
       tipom4 = is_rec2-tipom4
-      toimp1 = is_rec2-toimp1
-      toimp2 = is_rec2-toimp2
-      toimp3 = is_rec2-toimp3
-      toimp4 = is_rec2-toimp4 ).
+      toimp1 = amount_to_numc( is_rec2-toimp1 )
+      toimp2 = amount_to_numc( is_rec2-toimp2 )
+      toimp3 = amount_to_numc( is_rec2-toimp3 )
+      toimp4 = amount_to_numc( is_rec2-toimp4 ) ).
 
     IF is_rec2-dtcess <= iv_quarter_end
     AND is_rec2-dtcess(4) = is_selection-gjahr.
@@ -897,6 +939,7 @@ DATA: lv_tman TYPE c.
 
   ENDMETHOD.
 
+
   METHOD get_quarter_dates.
 
     CLEAR:
@@ -930,6 +973,7 @@ DATA: lv_tman TYPE c.
 
   ENDMETHOD.
 
+
   METHOD is_valid_zprcn.
 
     rv_valid = abap_false.
@@ -944,6 +988,7 @@ DATA: lv_tman TYPE c.
 
   ENDMETHOD.
 
+
   METHOD pad_left_zero.
 
     rv_value = |{ iv_value }|.
@@ -955,6 +1000,7 @@ DATA: lv_tman TYPE c.
 
   ENDMETHOD.
 
+
   METHOD date_to_ddmmyyyy.
 
     IF iv_date IS INITIAL.
@@ -965,6 +1011,15 @@ DATA: lv_tman TYPE c.
 
   ENDMETHOD.
 
+
+  METHOD amount_to_numc.
+
+    " Il tracciato ENASARCO rappresenta gli importi in centesimi, senza separatore.
+    rv_value = iv_amount * 100.
+
+  ENDMETHOD.
+
+
   METHOD eon_file_name.
 
     DATA(lv_period) = COND string(
@@ -974,6 +1029,7 @@ DATA: lv_tman TYPE c.
     rv_filename = |{ pad_left_zero( iv_value = is_selection-ditta iv_length = 8 ) }_{ pad_left_zero( iv_value = is_selection-prot iv_length = 4 ) }_{ is_selection-gjahr }{ lv_period }|.
 
   ENDMETHOD.
+
 
   METHOD record1_to_line.
 
@@ -995,6 +1051,7 @@ DATA: lv_tman TYPE c.
       |{ is_record-vuoto47 WIDTH = 47 }|.
 
   ENDMETHOD.
+
 
   METHOD record2_to_line.
 
@@ -1028,6 +1085,7 @@ DATA: lv_tman TYPE c.
 
   ENDMETHOD.
 
+
   METHOD record3_to_line.
 
     rv_line =
@@ -1048,6 +1106,3 @@ DATA: lv_tman TYPE c.
 
   ENDMETHOD.
 ENDCLASS.
-
-
-

@@ -67,6 +67,7 @@ CLASS /eacm/cl_fisc_posting DEFINITION
       IMPORTING is_status TYPE /eacm/job_fisc
       RETURNING VALUE(rt_result) TYPE tt_result.
 
+protected section.
   PRIVATE SECTION.
     TYPES:
       BEGIN OF ty_config,
@@ -233,7 +234,10 @@ CLASS /eacm/cl_fisc_posting DEFINITION
 
 ENDCLASS.
 
-CLASS /eacm/cl_fisc_posting IMPLEMENTATION.
+
+
+CLASS /EACM/CL_FISC_POSTING IMPLEMENTATION.
+
 
   METHOD run.
     IF validate(
@@ -292,6 +296,7 @@ CLASS /eacm/cl_fisc_posting IMPLEMENTATION.
       ENDIF.
     ENDLOOP.
   ENDMETHOD.
+
 
   METHOD enqueue_status_requests.
     DATA lt_result TYPE tt_result.
@@ -566,14 +571,26 @@ CLASS /eacm/cl_fisc_posting IMPLEMENTATION.
     IF line_exists( rt_result[ type = 'E' ] )
        OR line_exists( rt_result[ type = 'A' ] )
        OR line_exists( rt_result[ type = 'X' ] ).
-      READ TABLE rt_result INTO DATA(ls_error) WITH KEY type = 'E'.
-      IF sy-subrc <> 0.
-        READ TABLE rt_result INTO ls_error INDEX 1.
+      CLEAR lv_message.
+
+      LOOP AT rt_result INTO DATA(ls_error_message)
+        WHERE type = 'E'
+           OR type = 'A'
+           OR type = 'X'.
+        CHECK ls_error_message-message_text IS NOT INITIAL.
+
+        lv_message = COND #(
+          WHEN lv_message IS INITIAL
+          THEN ls_error_message-message_text
+          ELSE |{ lv_message }; { ls_error_message-message_text }| ).
+      ENDLOOP.
+
+      IF lv_message IS INITIAL.
+        lv_message = 'Contabilizzazione FISC terminata con errori.'.
+      ELSEIF strlen( lv_message ) > 500.
+        lv_message = substring( val = lv_message off = 0 len = 497 ) && `...`.
       ENDIF.
 
-      lv_message = COND #( WHEN ls_error-message_text IS INITIAL
-                           THEN 'Contabilizzazione FISC terminata con errori.'
-                           ELSE ls_error-message_text ).
       mark_status_error(
         is_status  = is_status
         iv_message = lv_message ).
@@ -624,6 +641,7 @@ CLASS /eacm/cl_fisc_posting IMPLEMENTATION.
 
   ENDMETHOD.
 
+
   METHOD load_config.
     DATA lv_space TYPE c LENGTH 1.
 
@@ -668,6 +686,7 @@ CLASS /eacm/cl_fisc_posting IMPLEMENTATION.
 *      INTO @rs_config-kokrs.
   ENDMETHOD.
 
+
   METHOD load_fisc_rows.
     DATA lv_has_agent_range TYPE abap_bool.
     DATA lv_has_sales_org_range TYPE abap_bool.
@@ -683,6 +702,7 @@ CLASS /eacm/cl_fisc_posting IMPLEMENTATION.
         AND ( @lv_has_sales_org_range = @abap_false OR vkorg IN @is_selection-sales_org_range )
       INTO TABLE @rt_fisc.
   ENDMETHOD.
+
 
   METHOD get_agent.
     DATA lv_has_payment_range TYPE abap_bool.
@@ -702,6 +722,7 @@ CLASS /eacm/cl_fisc_posting IMPLEMENTATION.
 
     READ TABLE lt_agent INTO rs_agent INDEX 1.
   ENDMETHOD.
+
 
   METHOD determine_open_amount.
     CLEAR: ev_amount, ev_period_index, ev_is_final_period.
@@ -737,6 +758,7 @@ CLASS /eacm/cl_fisc_posting IMPLEMENTATION.
       ev_is_final_period = abap_true.
     ENDIF.
   ENDMETHOD.
+
 
   METHOD determine_accounts.
     DATA lv_space TYPE c LENGTH 1.
@@ -813,24 +835,29 @@ CLASS /eacm/cl_fisc_posting IMPLEMENTATION.
     ENDIF.
   ENDMETHOD.
 
+
   METHOD determine_assignment.
     DATA(lv_kokrs) = COND kokrs( WHEN is_config-kokrs IS INITIAL THEN '9999' ELSE is_config-kokrs ).
+    DATA lv_empty_cost_center TYPE kostl.
 
     SELECT SINGLE kostl, aufnr, prctr  "#EC WARNOK
       FROM /eacm/zpr13
       WHERE kokrs = @lv_kokrs
         AND vkorg = @is_fisc-vkorg
         AND zcdaz = @is_fisc-zcdaz
+        AND kostl <> @lv_empty_cost_center
       INTO (@rs_assignment-cost_center, @rs_assignment-order_number, @rs_assignment-profit_center).
 
-    IF sy-subrc <> 0.
+    IF sy-subrc <> 0 OR rs_assignment-cost_center IS INITIAL.
       SELECT SINGLE kostl, aufnr, prctr  "#EC WARNOK
         FROM /eacm/zpr13
         WHERE kokrs = @lv_kokrs
           AND vkorg = @is_fisc-vkorg
+          AND kostl <> @lv_empty_cost_center
         INTO (@rs_assignment-cost_center, @rs_assignment-order_number, @rs_assignment-profit_center).
     ENDIF.
   ENDMETHOD.
+
 
   METHOD determine_assignment_number.
     rv_zuonr = is_selection-assignment_reference.
@@ -839,6 +866,7 @@ CLASS /eacm/cl_fisc_posting IMPLEMENTATION.
       CONCATENATE is_fisc-zcdaz is_fisc-gjahr INTO rv_zuonr SEPARATED BY '-'.
     ENDIF.
   ENDMETHOD.
+
 
   METHOD collect_to_post.
     DATA(lt_fisc) = load_fisc_rows( is_selection ).
@@ -878,11 +906,27 @@ CLASS /eacm/cl_fisc_posting IMPLEMENTATION.
         CONTINUE.
       ENDIF.
 
+      DATA(ls_assignment) = determine_assignment(
+        is_fisc   = ls_fisc
+        is_config = is_config ).
+
+      IF ls_assignment-cost_center IS INITIAL
+         AND ls_assignment-order_number IS INITIAL.
+        append_message(
+          EXPORTING
+            iv_type  = 'E'
+            iv_text  = |Assegnazione CO FISC mancante in /EACM/ZPR13 per area { is_config-kokrs }, organizzazione { ls_fisc-vkorg }, agente { ls_fisc-zcdaz }.|
+            iv_agent = ls_fisc-zcdaz
+          CHANGING
+            ct_result = ct_result ).
+        CONTINUE.
+      ENDIF.
+
       APPEND VALUE #(
         fisc              = ls_fisc
         agent             = ls_agent
         accounts          = ls_accounts
-        assignment        = determine_assignment( is_fisc = ls_fisc is_config = is_config )
+        assignment        = ls_assignment
         amount            = lv_amount
         period_index      = lv_period_index
         is_final_period   = lv_is_final_period
@@ -890,6 +934,7 @@ CLASS /eacm/cl_fisc_posting IMPLEMENTATION.
         TO rt_to_post.
     ENDLOOP.
   ENDMETHOD.
+
 
   METHOD post_journal_entry.
     rv_success = abap_false.
@@ -936,6 +981,7 @@ CLASS /eacm/cl_fisc_posting IMPLEMENTATION.
     ls_item-currency_code = lv_currency.
     ls_item-debit_credit_code = COND #( WHEN is_to_post-amount < 0 THEN 'H' ELSE 'S' ).
     ls_item-cost_center = is_to_post-assignment-cost_center.
+    ls_item-order_number = is_to_post-assignment-order_number.
     ls_item-profit_center = is_to_post-assignment-profit_center.
     ls_item-assignment_ref = is_to_post-assignment_number.
     ls_item-item_text = 'eACM - FISC Cost'.
@@ -946,6 +992,7 @@ CLASS /eacm/cl_fisc_posting IMPLEMENTATION.
     ls_item-amount = lv_abs_amount.
     ls_item-currency_code = lv_currency.
     ls_item-debit_credit_code = COND #( WHEN is_to_post-amount < 0 THEN 'S' ELSE 'H' ).
+    ls_item-transaction_type = is_to_post-accounts-transaction_type.
     ls_item-assignment_ref = is_to_post-assignment_number.
     ls_item-item_text = 'eACM - FISC'.
     APPEND ls_item TO ls_request-items.
@@ -997,6 +1044,7 @@ CLASS /eacm/cl_fisc_posting IMPLEMENTATION.
       success             = abap_true ) TO ct_result.
   ENDMETHOD.
 
+
   METHOD mark_as_posted.
     DATA(ls_fisc) = is_to_post-fisc.
 
@@ -1017,6 +1065,7 @@ CLASS /eacm/cl_fisc_posting IMPLEMENTATION.
 
     MODIFY /eacm/zprfisc FROM @ls_fisc.
   ENDMETHOD.
+
 
   METHOD build_external_reference.
     DATA lv_period TYPE n LENGTH 2.
@@ -1207,6 +1256,4 @@ CLASS /eacm/cl_fisc_posting IMPLEMENTATION.
       message_text = iv_text
       agent = iv_agent ) TO ct_result.
   ENDMETHOD.
-
 ENDCLASS.
-

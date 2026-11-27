@@ -6,15 +6,15 @@
     <ROLLNAME>/EACM/ZCCD_04</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/KOEIN</DOMNAME>
-    <HEADLEN>16</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>15</SCRLEN2>
-    <SCRLEN3>16</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Company Share 04</DDTEXT>
-    <REPTEXT>Company Sh</REPTEXT>
-    <SCRTEXT_S>Company Sh</SCRTEXT_S>
-    <SCRTEXT_M>Company Share 0</SCRTEXT_M>
-    <SCRTEXT_L>Company Share 04</SCRTEXT_L>
+    <REPTEXT>Company Sh04</REPTEXT>
+    <SCRTEXT_S>Company S4</SCRTEXT_S>
+    <SCRTEXT_M>Apr Company Share</SCRTEXT_M>
+    <SCRTEXT_L>Apr Company Share</SCRTEXT_L>
     <DTELMASTER>E</DTELMASTER>
     <REFKIND>D</REFKIND>
     <ABAP_LANGUAGE_VERSION>5</ABAP_LANGUAGE_VERSION>
@@ -25,11 +25,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Quota Ditta 04</DDTEXT>
-     <REPTEXT>Quota Ditt</REPTEXT>
-     <SCRTEXT_S>Quota Ditt</SCRTEXT_S>
-     <SCRTEXT_M>Quota Ditta 04</SCRTEXT_M>
-     <SCRTEXT_L>Quota Ditta 04</SCRTEXT_L>
+     <DDTEXT>Quota società aprile</DDTEXT>
+     <REPTEXT>Quota società aprile</REPTEXT>
+     <SCRTEXT_S>Q.soc. Apr</SCRTEXT_S>
+     <SCRTEXT_M>Quota soc. Apr</SCRTEXT_M>
+     <SCRTEXT_L>Quota società aprile</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

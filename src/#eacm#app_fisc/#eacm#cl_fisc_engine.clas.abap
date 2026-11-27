@@ -21,6 +21,7 @@ CLASS /eacm/cl_fisc_engine DEFINITION
         iv_period_number TYPE /eacm/if_fisc_types=>ty_period_number
       RETURNING VALUE(rs_period) TYPE ty_period.
 
+protected section.
   PRIVATE SECTION.
     TYPES:
       BEGIN OF ty_config,
@@ -210,7 +211,10 @@ CLASS /eacm/cl_fisc_engine DEFINITION
 
 ENDCLASS.
 
-CLASS /eacm/cl_fisc_engine IMPLEMENTATION.
+
+
+CLASS /EACM/CL_FISC_ENGINE IMPLEMENTATION.
+
 
   METHOD run.
     CLEAR rs_result.
@@ -320,6 +324,7 @@ CLASS /eacm/cl_fisc_engine IMPLEMENTATION.
     ENDIF.
   ENDMETHOD.
 
+
   METHOD determine_period.
     DATA(lv_period_number) = CONV i( iv_period_number ).
     DATA lv_begin_month TYPE n LENGTH 2.
@@ -353,6 +358,7 @@ CLASS /eacm/cl_fisc_engine IMPLEMENTATION.
     rs_period-end_yyyymm = rs_period-end_date(6).
   ENDMETHOD.
 
+
   METHOD append_message.
     APPEND VALUE #(
       type        = iv_type
@@ -362,6 +368,7 @@ CLASS /eacm/cl_fisc_engine IMPLEMENTATION.
       vkorg       = iv_vkorg
       agent       = iv_agent ) TO ct_messages.
   ENDMETHOD.
+
 
   METHOD validate_required_request.
     IF ms_request-company_code IS INITIAL.
@@ -378,6 +385,7 @@ CLASS /eacm/cl_fisc_engine IMPLEMENTATION.
         CHANGING  ct_messages = ct_messages ).
     ENDIF.
   ENDMETHOD.
+
 
   METHOD validate_request.
     DATA(lv_period_number) = CONV i( ms_request-period_number ).
@@ -427,6 +435,7 @@ CLASS /eacm/cl_fisc_engine IMPLEMENTATION.
     ENDIF.
   ENDMETHOD.
 
+
   METHOD load_config.
     SELECT SINGLE zgfisc, zfisctpcal, zmese, zfiscfa
       FROM /eacm/zpr01
@@ -470,6 +479,7 @@ CLASS /eacm/cl_fisc_engine IMPLEMENTATION.
 
     ms_config-company_code = ms_request-company_code.
   ENDMETHOD.
+
 
   METHOD load_contexts.
     DATA lv_has_agent_range TYPE abap_bool.
@@ -536,6 +546,7 @@ CLASS /eacm/cl_fisc_engine IMPLEMENTATION.
     DELETE ADJACENT DUPLICATES FROM rt_contexts COMPARING agent.
   ENDMETHOD.
 
+
   METHOD load_excluded_commissions.
     SELECT bukrs AS company_code,
            zclpr AS commission_class
@@ -548,6 +559,7 @@ CLASS /eacm/cl_fisc_engine IMPLEMENTATION.
       INSERT ls_excluded INTO TABLE rt_excluded.
     ENDLOOP.
   ENDMETHOD.
+
 
   METHOD collect_base_amounts.
     DATA lv_has_vkorg_range TYPE abap_bool.
@@ -693,6 +705,7 @@ CLASS /eacm/cl_fisc_engine IMPLEMENTATION.
     ENDIF.
   ENDMETHOD.
 
+
   METHOD add_base_row.
     READ TABLE ct_work ASSIGNING FIELD-SYMBOL(<work>)
       WITH KEY row-bukrs = is_work-row-bukrs
@@ -714,16 +727,19 @@ CLASS /eacm/cl_fisc_engine IMPLEMENTATION.
     ENDIF.
   ENDMETHOD.
 
+
   METHOD find_context.
     READ TABLE it_contexts INTO rs_context
       WITH KEY agent = iv_agent.
   ENDMETHOD.
+
 
   METHOD is_excluded_commission.
     rv_excluded = xsdbool( line_exists( it_excluded[
       company_code = iv_company_code
       commission_class = iv_commission_class ] ) ).
   ENDMETHOD.
+
 
   METHOD get_document_sign.
     rv_sign = 1.
@@ -753,6 +769,7 @@ CLASS /eacm/cl_fisc_engine IMPLEMENTATION.
     ENDIF.
   ENDMETHOD.
 
+
   METHOD convert_by_rate.
     DATA(lv_rate) = iv_rate.
     rv_amount = iv_amount.
@@ -769,6 +786,7 @@ CLASS /eacm/cl_fisc_engine IMPLEMENTATION.
     ENDIF.
   ENDMETHOD.
 
+
   METHOD apply_adjustments.
     LOOP AT ct_work ASSIGNING FIELD-SYMBOL(<work>).
       SELECT SINGLE fisc  "#EC WARNOK
@@ -783,6 +801,7 @@ CLASS /eacm/cl_fisc_engine IMPLEMENTATION.
       ENDIF.
     ENDLOOP.
   ENDMETHOD.
+
 
   METHOD build_supplier_dates.
     LOOP AT it_work INTO DATA(ls_work).
@@ -811,6 +830,7 @@ CLASS /eacm/cl_fisc_engine IMPLEMENTATION.
       ENDIF.
     ENDLOOP.
   ENDMETHOD.
+
 
   METHOD calculate_fiscal_rows.
     DATA lt_result TYPE tt_fisc_work.
@@ -938,6 +958,7 @@ CLASS /eacm/cl_fisc_engine IMPLEMENTATION.
     ct_work = lt_result.
   ENDMETHOD.
 
+
   METHOD get_mandate_type.
     SELECT SINGLE ztman  "#EC WARNOK
       FROM /eacm/prcn
@@ -948,6 +969,7 @@ CLASS /eacm/cl_fisc_engine IMPLEMENTATION.
         AND zsind = @abap_true
       INTO @rv_mandate_type.
   ENDMETHOD.
+
 
   METHOD calculate_months.
     DATA lv_from TYPE d.
@@ -985,6 +1007,7 @@ CLASS /eacm/cl_fisc_engine IMPLEMENTATION.
     rv_months = lv_months.
   ENDMETHOD.
 
+
   METHOD calculate_years.
     DATA lv_to TYPE d.
     DATA lv_years_dec TYPE p LENGTH 15 DECIMALS 5.
@@ -1005,6 +1028,7 @@ CLASS /eacm/cl_fisc_engine IMPLEMENTATION.
     ENDIF.
   ENDMETHOD.
 
+
   METHOD load_tiers.
     SELECT *
       FROM /eacm/zpr26
@@ -1024,6 +1048,7 @@ CLASS /eacm/cl_fisc_engine IMPLEMENTATION.
 
     SORT rt_tiers BY zprogress.
   ENDMETHOD.
+
 
   METHOD check_existing_status.
     rv_ok = abap_true.
@@ -1109,6 +1134,7 @@ CLASS /eacm/cl_fisc_engine IMPLEMENTATION.
     ENDWHILE.
   ENDMETHOD.
 
+
   METHOD copy_period_fields.
     FIELD-SYMBOLS:
       <src> TYPE any,
@@ -1147,6 +1173,7 @@ CLASS /eacm/cl_fisc_engine IMPLEMENTATION.
     ENDDO.
   ENDMETHOD.
 
+
   METHOD set_previous_periods_hist.
     FIELD-SYMBOLS <status> TYPE any.
 
@@ -1161,6 +1188,7 @@ CLASS /eacm/cl_fisc_engine IMPLEMENTATION.
       lv_previous -= 1.
     ENDWHILE.
   ENDMETHOD.
+
 
   METHOD apply_period_amounts.
     FIELD-SYMBOLS:
@@ -1198,6 +1226,7 @@ CLASS /eacm/cl_fisc_engine IMPLEMENTATION.
     recalculate_totals( CHANGING cs_fisc = cs_work-row ).
   ENDMETHOD.
 
+
   METHOD recalculate_totals.
     FIELD-SYMBOLS:
       <amount> TYPE any,
@@ -1221,6 +1250,7 @@ CLASS /eacm/cl_fisc_engine IMPLEMENTATION.
       UNASSIGN <fisc>.
     ENDDO.
   ENDMETHOD.
+
 
   METHOD distribute_by_sales_org.
     DATA lt_totals TYPE tt_total.
@@ -1269,6 +1299,4 @@ CLASS /eacm/cl_fisc_engine IMPLEMENTATION.
       recalculate_totals( CHANGING cs_fisc = <work>-row ).
     ENDLOOP.
   ENDMETHOD.
-
 ENDCLASS.
-

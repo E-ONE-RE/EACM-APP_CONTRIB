@@ -12,13 +12,15 @@ CLASS /eacm/cl_eacm_zpren_posting_tm DEFINITION
         blart     TYPE blart,
         zcdaz     TYPE /eacm/zcdaz,
         ztpag     TYPE /eacm/ztpag,
+        lifnr     TYPE /eacm/zpren-lifnr,
+        monat     TYPE n LENGTH 2,
         pa_fratt  TYPE /eacm/zpr43-zfratt,
         p_zuonr   TYPE c LENGTH 18,
         kokrs     TYPE kokrs,
         pa_test   TYPE abap_bool,
       END OF ty_selection,
       BEGIN OF ty_cont,
-        xblnr   TYPE c LENGTH 16,
+        xblnr   TYPE xblnr,
         waers   TYPE /eacm/zpren-zwaer,
         zever   TYPE /eacm/zpren-zever1,
         zecag   TYPE /eacm/zpren-zecag1,
@@ -43,28 +45,36 @@ CLASS /eacm/cl_eacm_zpren_posting_tm DEFINITION
         lifnr               TYPE /eacm/zpren-lifnr,
         period_num          TYPE i,
         period_id           TYPE c LENGTH 2,
-        external_reference  TYPE c LENGTH 16,
-        accounting_document TYPE c LENGTH 10,
-        fiscal_year         TYPE c LENGTH 4,
+        external_reference  TYPE xblnr,
+        accounting_document TYPE belnr_d,
+        fiscal_year         TYPE gjahr,
         success             TYPE abap_bool,
         processing_status   TYPE c LENGTH 1,
         message_text        TYPE string,
         message_details     TYPE tt_message_detail,
       END OF ty_post_result,
       tt_post_result TYPE STANDARD TABLE OF ty_post_result WITH DEFAULT KEY,
+      BEGIN OF ty_existing_document,
+        exists              TYPE abap_bool,
+        accounting_document TYPE belnr_d,
+        fiscal_year         TYPE gjahr,
+      END OF ty_existing_document,
       BEGIN OF ty_period_info,
         period_num   TYPE i,
         period_id    TYPE c LENGTH 2,
         field_zever  TYPE string,
         field_zecag  TYPE string,
         field_zeccd  TYPE string,
+        field_zecef  TYPE string,
         field_zecon  TYPE string,
-        xblnr        TYPE c LENGTH 16,
+        monat        TYPE n LENGTH 2,
+        xblnr        TYPE xblnr,
       END OF ty_period_info.
 
     METHODS execute
       IMPORTING
-        is_selection     TYPE ty_selection
+        is_selection           TYPE ty_selection
+        iv_commit_each_success TYPE abap_bool DEFAULT abap_false
       RETURNING
         VALUE(rt_result) TYPE tt_post_result
       RAISING
@@ -72,6 +82,31 @@ CLASS /eacm/cl_eacm_zpren_posting_tm DEFINITION
         cx_http_dest_provider_error
         cx_web_http_client_error.
 
+    METHODS enqueue_status_requests
+      IMPORTING
+        is_selection     TYPE ty_selection
+      RETURNING
+        VALUE(rv_count)  TYPE i
+      RAISING
+        /eacm/cx_eacm_posting.
+
+    METHODS count_status_requests
+      IMPORTING
+        is_selection     TYPE ty_selection
+      RETURNING
+        VALUE(rv_count)  TYPE i
+      RAISING
+        /eacm/cx_eacm_posting.
+
+    METHODS update_status_schedule_message
+      IMPORTING
+        is_selection TYPE ty_selection
+        iv_message   TYPE string
+        iv_status    TYPE /eacm/zpstato-status OPTIONAL
+      RAISING
+        /eacm/cx_eacm_posting.
+
+protected section.
   PRIVATE SECTION.
     DATA mt_tb_cont TYPE tt_cont.
     DATA ms_zpr23   TYPE /eacm/zpr23.
@@ -99,7 +134,8 @@ CLASS /eacm/cl_eacm_zpren_posting_tm DEFINITION
 
     METHODS build_accounting_data
       IMPORTING
-        is_selection TYPE ty_selection
+        is_selection  TYPE ty_selection
+        iv_use_status TYPE abap_bool DEFAULT abap_false
       RAISING
         /eacm/cx_eacm_posting.
 
@@ -163,7 +199,48 @@ CLASS /eacm/cl_eacm_zpren_posting_tm DEFINITION
     METHODS update_after_success
       IMPORTING
         is_selection TYPE ty_selection
+        is_cont      TYPE ty_cont
+        is_response  TYPE /eacm/cl_eacm_journal_post_api=>ty_response.
+
+    METHODS update_after_error
+      IMPORTING
+        is_selection TYPE ty_selection
+        is_cont      TYPE ty_cont
+        is_response  TYPE /eacm/cl_eacm_journal_post_api=>ty_response.
+
+    METHODS mark_status_in_process
+      IMPORTING
+        is_selection TYPE ty_selection
         is_cont      TYPE ty_cont.
+
+    METHODS recover_in_process_status
+      IMPORTING
+        is_selection       TYPE ty_selection
+        is_cont            TYPE ty_cont
+      RETURNING
+        VALUE(rv_recovered) TYPE abap_bool.
+
+    METHODS mark_zpren_period_accounted
+      IMPORTING
+        is_selection TYPE ty_selection
+        iv_gjahr     TYPE gjahr
+        iv_lifnr     TYPE /eacm/zpren-lifnr.
+
+    METHODS mark_status_accounted
+      IMPORTING
+        is_selection             TYPE ty_selection
+        is_cont                  TYPE ty_cont
+        iv_message               TYPE string
+        iv_accounting_document   TYPE belnr_d OPTIONAL
+        iv_accounting_fiscal_year TYPE gjahr OPTIONAL.
+
+    METHODS read_existing_document
+      IMPORTING
+        iv_bukrs        TYPE bukrs
+        iv_gjahr        TYPE gjahr
+        iv_xblnr        TYPE xblnr
+      RETURNING
+        VALUE(rs_document) TYPE ty_existing_document.
 ENDCLASS.
 
 
@@ -178,9 +255,23 @@ CLASS /EACM/CL_EACM_ZPREN_POSTING_TM IMPLEMENTATION.
     load_context( is_selection ).
     load_agents( is_selection ).
     ms_period = determine_period( ).
-    build_accounting_data( is_selection ).
+    build_accounting_data(
+      is_selection  = is_selection
+      iv_use_status = iv_commit_each_success ).
 
     IF mt_tb_cont IS INITIAL.
+      IF iv_commit_each_success = abap_true.
+        APPEND VALUE ty_post_result(
+          bukrs             = is_selection-bukrs
+          gjahr             = ms_zpr23-zelfi(4)
+          period_num        = ms_period-period_num
+          period_id         = ms_period-period_id
+          success           = abap_true
+          processing_status = 'S'
+          message_text      = 'Nessun dato residuo da contabilizzare per la selezione richiesta' ) TO rt_result.
+        RETURN.
+      ENDIF.
+
       RAISE EXCEPTION TYPE /eacm/cx_eacm_posting
         EXPORTING
           iv_text = 'Nessun dato utile trovato in /EACM/ZPREN per la selezione richiesta'.
@@ -197,6 +288,13 @@ CLASS /EACM/CL_EACM_ZPREN_POSTING_TM IMPLEMENTATION.
           success      = abap_true
           message_text = |Test eseguito: documento { <ls_cont>-xblnr } non contabilizzato.| ).
       ELSE.
+        IF iv_commit_each_success = abap_true.
+          mark_status_in_process(
+            is_selection = is_selection
+            is_cont      = <ls_cont> ).
+          COMMIT WORK AND WAIT.
+        ENDIF.
+
         ls_response = lo_api->post_journal_entry( ls_request ).
       ENDIF.
 
@@ -215,7 +313,204 @@ CLASS /EACM/CL_EACM_ZPREN_POSTING_TM IMPLEMENTATION.
         message_text        = ls_response-message_text
         message_details     = ls_response-message_details ) TO rt_result.
 
+      IF iv_commit_each_success = abap_true
+      AND is_selection-pa_test <> abap_true
+      AND ls_response-success = abap_true.
+        update_after_success(
+          is_selection = is_selection
+          is_cont      = <ls_cont>
+          is_response  = ls_response ).
+
+        /eacm/cl_api_log=>flush( ).
+        COMMIT WORK AND WAIT.
+      ELSEIF iv_commit_each_success = abap_true
+      AND is_selection-pa_test <> abap_true
+      AND ls_response-success <> abap_true.
+        update_after_error(
+          is_selection = is_selection
+          is_cont      = <ls_cont>
+          is_response  = ls_response ).
+
+        /eacm/cl_api_log=>flush( ).
+        COMMIT WORK AND WAIT.
+      ENDIF.
+
     ENDLOOP.
+  ENDMETHOD.
+
+
+  METHOD enqueue_status_requests.
+    DATA lv_now TYPE /eacm/zpstato-changed_at.
+    DATA lv_year TYPE gjahr.
+    DATA ls_status_insert TYPE /eacm/zpstato.
+
+    load_context( is_selection ).
+    load_agents( is_selection ).
+    ms_period = determine_period( ).
+    build_accounting_data(
+      is_selection  = is_selection
+      iv_use_status = abap_false ).
+
+    GET TIME STAMP FIELD lv_now.
+    lv_year = ms_zpr23-zelfi(4).
+
+    LOOP AT mt_tb_cont ASSIGNING FIELD-SYMBOL(<ls_cont>).
+      SELECT SINGLE status
+        FROM /eacm/zpstato
+        WHERE bukrs = @is_selection-bukrs
+          AND gjahr = @lv_year
+          AND lifnr = @<ls_cont>-lifnr
+          AND monat = @ms_period-monat
+        INTO @DATA(lv_status).
+
+      IF sy-subrc = 0.
+        IF lv_status = 'C' OR lv_status = 'W'.
+          CONTINUE.
+        ENDIF.
+
+        UPDATE /eacm/zpstato
+          SET status       = 'I',
+              bldat        = @is_selection-bldat,
+              budat        = @is_selection-budat,
+              blart        = @is_selection-blart,
+              ztpag        = @is_selection-ztpag,
+              pa_fratt     = @is_selection-pa_fratt,
+              p_zuonr      = @is_selection-p_zuonr,
+              kokrs        = @is_selection-kokrs,
+              pa_test      = @is_selection-pa_test,
+              period_type  = @mv_t_m,
+              period_no    = @ms_period-period_num,
+              zecon_field  = @ms_period-field_zecon,
+              post_zcdaz   = @<ls_cont>-zcdaz,
+              xblnr        = @<ls_cont>-xblnr,
+              xblnr_gjahr  = @lv_year,
+              belnr        = '',
+              belnr_gjahr  = '',
+              changed_by   = @sy-uname,
+              changed_at   = @lv_now,
+              last_message = 'Richiesta ENASARCO pronta per contabilizzazione'
+          WHERE bukrs = @is_selection-bukrs
+            AND gjahr = @lv_year
+            AND lifnr = @<ls_cont>-lifnr
+            AND monat = @ms_period-monat.
+      ELSE.
+        CLEAR ls_status_insert.
+        ls_status_insert-bukrs        = is_selection-bukrs.
+        ls_status_insert-gjahr        = lv_year.
+        ls_status_insert-lifnr        = <ls_cont>-lifnr.
+        ls_status_insert-monat        = ms_period-monat.
+        ls_status_insert-status       = 'I'.
+        ls_status_insert-bldat        = is_selection-bldat.
+        ls_status_insert-budat        = is_selection-budat.
+        ls_status_insert-blart        = is_selection-blart.
+        ls_status_insert-ztpag        = is_selection-ztpag.
+        ls_status_insert-pa_fratt     = is_selection-pa_fratt.
+        ls_status_insert-p_zuonr      = is_selection-p_zuonr.
+        ls_status_insert-kokrs        = is_selection-kokrs.
+        ls_status_insert-pa_test      = is_selection-pa_test.
+        ls_status_insert-period_type  = mv_t_m.
+        ls_status_insert-period_no    = ms_period-period_num.
+        ls_status_insert-zecon_field  = ms_period-field_zecon.
+        ls_status_insert-post_zcdaz   = <ls_cont>-zcdaz.
+        ls_status_insert-xblnr        = <ls_cont>-xblnr.
+        ls_status_insert-xblnr_gjahr  = lv_year.
+        ls_status_insert-created_by   = sy-uname.
+        ls_status_insert-created_at   = lv_now.
+        ls_status_insert-last_message = 'Richiesta ENASARCO pronta per contabilizzazione'.
+
+        INSERT /eacm/zpstato FROM @ls_status_insert.
+      ENDIF.
+
+      rv_count += 1.
+    ENDLOOP.
+  ENDMETHOD.
+
+
+  METHOD count_status_requests.
+    DATA lv_year TYPE gjahr.
+
+    load_context( is_selection ).
+    load_agents( is_selection ).
+    ms_period = determine_period( ).
+    build_accounting_data(
+      is_selection  = is_selection
+      iv_use_status = abap_false ).
+
+    lv_year = ms_zpr23-zelfi(4).
+
+    LOOP AT mt_tb_cont ASSIGNING FIELD-SYMBOL(<ls_cont>).
+      SELECT SINGLE status
+        FROM /eacm/zpstato
+        WHERE bukrs = @is_selection-bukrs
+          AND gjahr = @lv_year
+          AND lifnr = @<ls_cont>-lifnr
+          AND monat = @ms_period-monat
+        INTO @DATA(lv_status).
+
+      IF sy-subrc = 0 AND ( lv_status = 'C' OR lv_status = 'W' ).
+        CONTINUE.
+      ENDIF.
+
+      rv_count += 1.
+    ENDLOOP.
+  ENDMETHOD.
+
+
+  METHOD update_status_schedule_message.
+    DATA lv_now TYPE /eacm/zpstato-changed_at.
+    DATA lv_year TYPE gjahr.
+
+    load_context( is_selection ).
+    ms_period = determine_period( ).
+
+    lv_year = ms_zpr23-zelfi(4).
+    GET TIME STAMP FIELD lv_now.
+
+    IF iv_status IS INITIAL.
+      IF is_selection-lifnr IS INITIAL.
+        UPDATE /eacm/zpstato
+          SET changed_by   = @sy-uname,
+              changed_at   = @lv_now,
+              last_message = @iv_message
+          WHERE bukrs = @is_selection-bukrs
+            AND gjahr = @lv_year
+            AND monat = @ms_period-monat
+            AND status <> 'C'.
+      ELSE.
+        UPDATE /eacm/zpstato
+          SET changed_by   = @sy-uname,
+              changed_at   = @lv_now,
+              last_message = @iv_message
+          WHERE bukrs = @is_selection-bukrs
+            AND gjahr = @lv_year
+            AND lifnr = @is_selection-lifnr
+            AND monat = @ms_period-monat
+            AND status <> 'C'.
+      ENDIF.
+    ELSE.
+      IF is_selection-lifnr IS INITIAL.
+        UPDATE /eacm/zpstato
+          SET status       = @iv_status,
+              changed_by   = @sy-uname,
+              changed_at   = @lv_now,
+              last_message = @iv_message
+          WHERE bukrs = @is_selection-bukrs
+            AND gjahr = @lv_year
+            AND monat = @ms_period-monat
+            AND status <> 'C'.
+      ELSE.
+        UPDATE /eacm/zpstato
+          SET status       = @iv_status,
+              changed_by   = @sy-uname,
+              changed_at   = @lv_now,
+              last_message = @iv_message
+          WHERE bukrs = @is_selection-bukrs
+            AND gjahr = @lv_year
+            AND lifnr = @is_selection-lifnr
+            AND monat = @ms_period-monat
+            AND status <> 'C'.
+      ENDIF.
+    ENDIF.
   ENDMETHOD.
 
 
@@ -330,6 +625,7 @@ CLASS /EACM/CL_EACM_ZPREN_POSTING_TM IMPLEMENTATION.
 
     lv_month_txt = ms_zpr23-zelin+4(2).
     lv_month_num = lv_month_txt.
+    rs_period-monat = lv_month_txt.
 
     IF mv_t_m = 'M'.
       rs_period-period_num = lv_month_num.
@@ -337,6 +633,7 @@ CLASS /EACM/CL_EACM_ZPREN_POSTING_TM IMPLEMENTATION.
       rs_period-field_zever = |ZEVER_{ lv_month_txt }|.
       rs_period-field_zecag = |ZECAG_{ lv_month_txt }|.
       rs_period-field_zeccd = |ZECCD_{ lv_month_txt }|.
+      rs_period-field_zecef = |ZECEF_{ lv_month_txt }|.
       rs_period-field_zecon = |ZECON_{ lv_month_txt }|.
       rs_period-xblnr = |{ lv_month_txt }_mese._{ ms_zpr23-zelfi(4) }|.
     ELSE.
@@ -344,6 +641,7 @@ CLASS /EACM/CL_EACM_ZPREN_POSTING_TM IMPLEMENTATION.
       rs_period-field_zever = |ZEVER{ rs_period-period_num }|.
       rs_period-field_zecag = |ZECAG{ rs_period-period_num }|.
       rs_period-field_zeccd = |ZECCD{ rs_period-period_num }|.
+      rs_period-field_zecef = |ZECEF{ rs_period-period_num }|.
       rs_period-field_zecon = |ZECON{ rs_period-period_num }|.
       rs_period-xblnr = |{ rs_period-period_num }_trim._{ ms_zpr23-zelfi(4) }|.
     ENDIF.
@@ -370,6 +668,11 @@ CLASS /EACM/CL_EACM_ZPREN_POSTING_TM IMPLEMENTATION.
 
 
     LOOP AT lt_zpren ASSIGNING FIELD-SYMBOL(<ls_zpren>).
+      IF is_selection-lifnr IS NOT INITIAL
+      AND <ls_zpren>-lifnr <> is_selection-lifnr.
+        CONTINUE.
+      ENDIF.
+
       IF NOT line_exists( mt_tb_age[ lifnr = <ls_zpren>-lifnr ] ).
         CONTINUE.
       ENDIF.
@@ -385,9 +688,7 @@ CLASS /EACM/CL_EACM_ZPREN_POSTING_TM IMPLEMENTATION.
 
       IF <lv_zecon> IS ASSIGNED.
         IF <lv_zecon> IS NOT INITIAL.
-          RAISE EXCEPTION TYPE /eacm/cx_eacm_posting
-            EXPORTING
-              iv_text = |Fornitore { <ls_zpren>-lifnr } gia contabilizzato per periodo { ms_period-period_id }/{ ms_zpr23-zelfi(4) }|.
+          CONTINUE.
         ENDIF.
       ENDIF.
 
@@ -431,6 +732,40 @@ CLASS /EACM/CL_EACM_ZPREN_POSTING_TM IMPLEMENTATION.
 
       IF mv_t_m = 'M'.
         fill_month_specific_data( CHANGING cs_cont = ls_cont ).
+      ENDIF.
+
+      IF iv_use_status = abap_true.
+        SELECT SINGLE *   "#EC CI_ALL_FIELDS_NEEDED
+          FROM /eacm/zpstato
+          WHERE bukrs = @is_selection-bukrs
+            AND gjahr = @lv_year
+            AND lifnr = @ls_cont-lifnr
+            AND monat = @ms_period-monat
+          INTO @DATA(ls_status).
+
+        IF sy-subrc <> 0.
+          CONTINUE.
+        ENDIF.
+
+        CASE ls_status-status.
+          WHEN 'C'.
+            mark_zpren_period_accounted(
+              is_selection = is_selection
+              iv_gjahr     = lv_year
+              iv_lifnr     = ls_cont-lifnr ).
+            CONTINUE.
+
+          WHEN 'W'.
+            IF recover_in_process_status(
+                 is_selection = is_selection
+                 is_cont      = ls_cont ) = abap_true.
+              CONTINUE.
+            ENDIF.
+
+          WHEN 'I' OR 'E'.
+          WHEN OTHERS.
+            CONTINUE.
+        ENDCASE.
       ENDIF.
 
       COLLECT ls_cont INTO mt_tb_cont.
@@ -744,9 +1079,261 @@ CLASS /EACM/CL_EACM_ZPREN_POSTING_TM IMPLEMENTATION.
 
 
   METHOD update_after_success.
-    " In RAP non eseguire UPDATE diretti dentro una classe chiamata dal behavior handler.
-    " L'aggiornamento dei flag viene fatto nel behavior handler con MODIFY ENTITIES.
+    DATA lv_accounting_document TYPE belnr_d.
+    DATA lv_accounting_fiscal_year TYPE gjahr.
+
+    lv_accounting_document = is_response-accounting_document.
+    lv_accounting_fiscal_year = is_response-fiscal_year.
+
+    mark_status_accounted(
+      is_selection = is_selection
+      is_cont      = is_cont
+      iv_message   = is_response-message_text
+      iv_accounting_document    = lv_accounting_document
+      iv_accounting_fiscal_year = lv_accounting_fiscal_year ).
+  ENDMETHOD.
+
+
+  METHOD update_after_error.
+    DATA lv_year TYPE gjahr.
+    DATA lv_now TYPE /eacm/zpstato-changed_at.
+
+    lv_year = ms_zpr23-zelfi(4).
+    GET TIME STAMP FIELD lv_now.
+
+    UPDATE /eacm/zpstato
+      SET status       = 'E',
+          changed_by   = @sy-uname,
+          changed_at   = @lv_now,
+          last_message = @is_response-message_text
+      WHERE bukrs = @is_selection-bukrs
+        AND gjahr = @lv_year
+        AND lifnr = @is_cont-lifnr
+        AND monat = @ms_period-monat.
+  ENDMETHOD.
+
+
+  METHOD mark_status_in_process.
+    DATA lv_year TYPE gjahr.
+    DATA lv_now TYPE /eacm/zpstato-changed_at.
+
+    lv_year = ms_zpr23-zelfi(4).
+    GET TIME STAMP FIELD lv_now.
+
+    UPDATE /eacm/zpstato
+      SET status       = 'W',
+          xblnr        = @is_cont-xblnr,
+          xblnr_gjahr  = @lv_year,
+          changed_by   = @sy-uname,
+          changed_at   = @lv_now,
+          last_message = 'Contabilizzazione ENASARCO in elaborazione'
+      WHERE bukrs = @is_selection-bukrs
+        AND gjahr = @lv_year
+        AND lifnr = @is_cont-lifnr
+        AND monat = @ms_period-monat.
+  ENDMETHOD.
+
+
+  METHOD recover_in_process_status.
+    DATA lv_year TYPE gjahr.
+    DATA lv_xblnr TYPE xblnr.
+
+    lv_year = ms_zpr23-zelfi(4).
+
+    SELECT SINGLE xblnr
+      FROM /eacm/zpstato
+      WHERE bukrs  = @is_selection-bukrs
+        AND gjahr  = @lv_year
+        AND lifnr  = @is_cont-lifnr
+        AND monat  = @ms_period-monat
+        AND status = 'W'
+      INTO @lv_xblnr.
+
+    IF sy-subrc <> 0 OR lv_xblnr IS INITIAL.
+      RETURN.
+    ENDIF.
+
+    DATA(ls_existing_document) = read_existing_document(
+      iv_bukrs = is_selection-bukrs
+      iv_gjahr = lv_year
+      iv_xblnr = lv_xblnr ).
+
+    IF ls_existing_document-exists = abap_true.
+      mark_status_accounted(
+        is_selection = is_selection
+        is_cont      = VALUE ty_cont(
+          lifnr = is_cont-lifnr
+          zcdaz = is_cont-zcdaz
+          xblnr = lv_xblnr )
+        iv_message   = 'Documento contabile gia esistente: stato recuperato senza nuova contabilizzazione'
+        iv_accounting_document    = ls_existing_document-accounting_document
+        iv_accounting_fiscal_year = ls_existing_document-fiscal_year ).
+
+      /eacm/cl_api_log=>flush( ).
+      COMMIT WORK AND WAIT.
+
+      rv_recovered = abap_true.
+    ENDIF.
+  ENDMETHOD.
+
+
+  METHOD mark_zpren_period_accounted.
+    IF mv_t_m = 'M'.
+      CASE ms_period-monat.
+        WHEN '01'.
+          UPDATE /eacm/zpren SET zecon_01 = 'C'
+            WHERE bukrs = @is_selection-bukrs AND gjahr = @iv_gjahr AND lifnr = @iv_lifnr.
+        WHEN '02'.
+          UPDATE /eacm/zpren SET zecon_02 = 'C'
+            WHERE bukrs = @is_selection-bukrs AND gjahr = @iv_gjahr AND lifnr = @iv_lifnr.
+        WHEN '03'.
+          UPDATE /eacm/zpren SET zecon_03 = 'C'
+            WHERE bukrs = @is_selection-bukrs AND gjahr = @iv_gjahr AND lifnr = @iv_lifnr.
+        WHEN '04'.
+          UPDATE /eacm/zpren SET zecon_04 = 'C'
+            WHERE bukrs = @is_selection-bukrs AND gjahr = @iv_gjahr AND lifnr = @iv_lifnr.
+        WHEN '05'.
+          UPDATE /eacm/zpren SET zecon_05 = 'C'
+            WHERE bukrs = @is_selection-bukrs AND gjahr = @iv_gjahr AND lifnr = @iv_lifnr.
+        WHEN '06'.
+          UPDATE /eacm/zpren SET zecon_06 = 'C'
+            WHERE bukrs = @is_selection-bukrs AND gjahr = @iv_gjahr AND lifnr = @iv_lifnr.
+        WHEN '07'.
+          UPDATE /eacm/zpren SET zecon_07 = 'C'
+            WHERE bukrs = @is_selection-bukrs AND gjahr = @iv_gjahr AND lifnr = @iv_lifnr.
+        WHEN '08'.
+          UPDATE /eacm/zpren SET zecon_08 = 'C'
+            WHERE bukrs = @is_selection-bukrs AND gjahr = @iv_gjahr AND lifnr = @iv_lifnr.
+        WHEN '09'.
+          UPDATE /eacm/zpren SET zecon_09 = 'C'
+            WHERE bukrs = @is_selection-bukrs AND gjahr = @iv_gjahr AND lifnr = @iv_lifnr.
+        WHEN '10'.
+          UPDATE /eacm/zpren SET zecon_10 = 'C'
+            WHERE bukrs = @is_selection-bukrs AND gjahr = @iv_gjahr AND lifnr = @iv_lifnr.
+        WHEN '11'.
+          UPDATE /eacm/zpren SET zecon_11 = 'C'
+            WHERE bukrs = @is_selection-bukrs AND gjahr = @iv_gjahr AND lifnr = @iv_lifnr.
+        WHEN '12'.
+          UPDATE /eacm/zpren SET zecon_12 = 'C'
+            WHERE bukrs = @is_selection-bukrs AND gjahr = @iv_gjahr AND lifnr = @iv_lifnr.
+      ENDCASE.
+    ELSE.
+      CASE ms_period-period_num.
+        WHEN 1.
+          UPDATE /eacm/zpren SET zecon1 = 'C'
+            WHERE bukrs = @is_selection-bukrs AND gjahr = @iv_gjahr AND lifnr = @iv_lifnr.
+        WHEN 2.
+          UPDATE /eacm/zpren SET zecon2 = 'C'
+            WHERE bukrs = @is_selection-bukrs AND gjahr = @iv_gjahr AND lifnr = @iv_lifnr.
+        WHEN 3.
+          UPDATE /eacm/zpren SET zecon3 = 'C'
+            WHERE bukrs = @is_selection-bukrs AND gjahr = @iv_gjahr AND lifnr = @iv_lifnr.
+        WHEN 4.
+          UPDATE /eacm/zpren SET zecon4 = 'C'
+            WHERE bukrs = @is_selection-bukrs AND gjahr = @iv_gjahr AND lifnr = @iv_lifnr.
+      ENDCASE.
+    ENDIF.
+  ENDMETHOD.
+
+
+  METHOD mark_status_accounted.
+    DATA lv_no_cont TYPE abap_bool.
+    DATA lv_year TYPE gjahr.
+    DATA lv_now TYPE /eacm/zpstato-changed_at.
+
+    lv_year = ms_zpr23-zelfi(4).
+    GET TIME STAMP FIELD lv_now.
+
+    mark_zpren_period_accounted(
+      is_selection = is_selection
+      iv_gjahr     = lv_year
+      iv_lifnr     = is_cont-lifnr ).
+
+    UPDATE /eacm/zpstato
+      SET status       = 'C',
+          xblnr        = @is_cont-xblnr,
+          xblnr_gjahr  = @lv_year,
+          belnr        = @iv_accounting_document,
+          belnr_gjahr  = @iv_accounting_fiscal_year,
+          changed_by   = @sy-uname,
+          changed_at   = @lv_now,
+          last_message = @iv_message
+      WHERE bukrs = @is_selection-bukrs
+        AND gjahr = @lv_year
+        AND lifnr = @is_cont-lifnr
+        AND monat = @ms_period-monat.
+
+    SELECT *  "#EC CI_ALL_FIELDS_NEEDED
+      FROM /eacm/zpren
+      WHERE bukrs = @is_selection-bukrs
+        AND gjahr = @lv_year
+      INTO TABLE @DATA(lt_zpren_status).
+
+    LOOP AT lt_zpren_status ASSIGNING FIELD-SYMBOL(<ls_zpren_status>).
+      IF <ls_zpren_status>-bukrs = is_selection-bukrs
+      AND <ls_zpren_status>-gjahr = lv_year
+      AND <ls_zpren_status>-lifnr = is_cont-lifnr.
+        ASSIGN COMPONENT ms_period-field_zecon OF STRUCTURE <ls_zpren_status>
+          TO FIELD-SYMBOL(<lv_posted_zecon>).
+        IF sy-subrc = 0.
+          <lv_posted_zecon> = 'C'.
+        ENDIF.
+      ENDIF.
+
+      ASSIGN COMPONENT ms_period-field_zecon OF STRUCTURE <ls_zpren_status>
+        TO FIELD-SYMBOL(<lv_status_zecon>).
+      IF sy-subrc <> 0.
+        CONTINUE.
+      ENDIF.
+
+      ASSIGN COMPONENT ms_period-field_zecef OF STRUCTURE <ls_zpren_status>
+        TO FIELD-SYMBOL(<lv_status_zecef>).
+      IF sy-subrc <> 0.
+        CONTINUE.
+      ENDIF.
+
+      IF <lv_status_zecon> IS INITIAL
+      AND <lv_status_zecef> <> 0.
+        lv_no_cont = abap_true.
+        EXIT.
+      ENDIF.
+    ENDLOOP.
+
+    IF lv_no_cont = abap_false.
+      UPDATE /eacm/zpr23
+        SET zcoco = 'C'
+        WHERE bukrs = @ms_zpr23-bukrs
+          AND zccon = @ms_zpr23-zccon
+          AND zcimp = @ms_zpr23-zcimp
+          AND zelin = @ms_zpr23-zelin
+          AND zelfi = @ms_zpr23-zelfi
+          AND zperi = @ms_zpr23-zperi.
+    ENDIF.
+  ENDMETHOD.
+
+
+  METHOD read_existing_document.
+    DATA lv_sender_fiscal_year TYPE string.
+
+    lv_sender_fiscal_year = |{ iv_gjahr }|.
+
+    TRY.
+        DATA(lo_reader) = NEW /eacm/cl_api_acct_doc_read(
+          i_servide_id = /eacm/cl_api_acct_doc_read=>mapp_service_id ).
+
+        DATA(ls_map) = lo_reader->read_document_map(
+          iv_sender_logical_system      = ''
+          iv_sender_company_code        = iv_bukrs
+          iv_sender_accounting_document = iv_xblnr
+          iv_sender_fiscal_year         = lv_sender_fiscal_year ).
+
+        rs_document = VALUE #(
+          exists              = xsdbool( ls_map-AccountingDocument IS NOT INITIAL )
+          accounting_document = ls_map-AccountingDocument
+          fiscal_year         = ls_map-FiscalYear ).
+
+      CATCH /eacm/cx_api_error cx_sy_itab_line_not_found.
+        CLEAR rs_document.
+    ENDTRY.
   ENDMETHOD.
 ENDCLASS.
-
-

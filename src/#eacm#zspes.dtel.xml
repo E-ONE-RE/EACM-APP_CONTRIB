@@ -6,10 +6,10 @@
     <ROLLNAME>/EACM/ZSPES</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/KOEIN</DOMNAME>
-    <HEADLEN>15</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>15</SCRLEN2>
-    <SCRLEN3>15</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Expenses Amount</DDTEXT>
     <REPTEXT>Expenses A</REPTEXT>
     <SCRTEXT_S>Expenses A</SCRTEXT_S>
@@ -25,11 +25,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Importo Spese</DDTEXT>
-     <REPTEXT>Importo Sp</REPTEXT>
-     <SCRTEXT_S>Importo Sp</SCRTEXT_S>
-     <SCRTEXT_M>Importo Spese</SCRTEXT_M>
-     <SCRTEXT_L>Importo Spese</SCRTEXT_L>
+     <DDTEXT>Importo spese</DDTEXT>
+     <REPTEXT>Importo spese</REPTEXT>
+     <SCRTEXT_S>Imp.spese</SCRTEXT_S>
+     <SCRTEXT_M>Importo spese</SCRTEXT_M>
+     <SCRTEXT_L>Importo spese</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

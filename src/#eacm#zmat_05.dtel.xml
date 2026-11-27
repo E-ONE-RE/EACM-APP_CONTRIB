@@ -6,15 +6,15 @@
     <ROLLNAME>/EACM/ZMAT_05</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/KOEIN</DOMNAME>
-    <HEADLEN>17</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>15</SCRLEN2>
-    <SCRLEN3>17</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Matured Amount 05</DDTEXT>
-    <REPTEXT>Matured Am</REPTEXT>
-    <SCRTEXT_S>Matured Am</SCRTEXT_S>
-    <SCRTEXT_M>Matured Amount</SCRTEXT_M>
-    <SCRTEXT_L>Matured Amount 05</SCRTEXT_L>
+    <REPTEXT>Matured Am05</REPTEXT>
+    <SCRTEXT_S>Matured A5</SCRTEXT_S>
+    <SCRTEXT_M>May Matured Amount</SCRTEXT_M>
+    <SCRTEXT_L>May Matured Amount</SCRTEXT_L>
     <DTELMASTER>E</DTELMASTER>
     <REFKIND>D</REFKIND>
     <ABAP_LANGUAGE_VERSION>5</ABAP_LANGUAGE_VERSION>
@@ -25,11 +25,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Importo Maturato 05</DDTEXT>
-     <REPTEXT>Importo Ma</REPTEXT>
-     <SCRTEXT_S>Importo Ma</SCRTEXT_S>
-     <SCRTEXT_M>Importo Maturat</SCRTEXT_M>
-     <SCRTEXT_L>Importo Maturato 05</SCRTEXT_L>
+     <DDTEXT>Importo maturato maggio</DDTEXT>
+     <REPTEXT>Importo maturato maggio</REPTEXT>
+     <SCRTEXT_S>Mat. Mag</SCRTEXT_S>
+     <SCRTEXT_M>Imp. maturato Mag</SCRTEXT_M>
+     <SCRTEXT_L>Importo maturato maggio</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

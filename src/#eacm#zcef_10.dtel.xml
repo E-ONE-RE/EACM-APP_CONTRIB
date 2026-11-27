@@ -6,15 +6,15 @@
     <ROLLNAME>/EACM/ZCEF_10</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/KOEIN</DOMNAME>
-    <HEADLEN>19</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>15</SCRLEN2>
-    <SCRLEN3>19</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Effective Amount 10</DDTEXT>
-    <REPTEXT>Effective</REPTEXT>
-    <SCRTEXT_S>Effective</SCRTEXT_S>
-    <SCRTEXT_M>Effective Amoun</SCRTEXT_M>
-    <SCRTEXT_L>Effective Amount 10</SCRTEXT_L>
+    <REPTEXT>Effective10</REPTEXT>
+    <SCRTEXT_S>Effect. 10</SCRTEXT_S>
+    <SCRTEXT_M>Oct Effective Amoun</SCRTEXT_M>
+    <SCRTEXT_L>Oct Effective Amount</SCRTEXT_L>
     <DTELMASTER>E</DTELMASTER>
     <REFKIND>D</REFKIND>
     <ABAP_LANGUAGE_VERSION>5</ABAP_LANGUAGE_VERSION>
@@ -25,11 +25,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Importo Effettivo 10</DDTEXT>
-     <REPTEXT>Importo Ef</REPTEXT>
-     <SCRTEXT_S>Importo Ef</SCRTEXT_S>
-     <SCRTEXT_M>Importo Effetti</SCRTEXT_M>
-     <SCRTEXT_L>Importo Effettivo 10</SCRTEXT_L>
+     <DDTEXT>Importo effettivo ottobre</DDTEXT>
+     <REPTEXT>Importo effettivo ottobre</REPTEXT>
+     <SCRTEXT_S>Eff. Ott</SCRTEXT_S>
+     <SCRTEXT_M>Imp. effettivo Ott</SCRTEXT_M>
+     <SCRTEXT_L>Importo effettivo ottobre</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

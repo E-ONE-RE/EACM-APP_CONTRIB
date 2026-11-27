@@ -6,15 +6,15 @@
     <ROLLNAME>/EACM/ZCCA2</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/KOEIN</DOMNAME>
-    <HEADLEN>16</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>15</SCRLEN2>
-    <SCRLEN3>16</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Accrued Amount 2</DDTEXT>
-    <REPTEXT>Accrued Am</REPTEXT>
-    <SCRTEXT_S>Accrued Am</SCRTEXT_S>
-    <SCRTEXT_M>Accrued Amount</SCRTEXT_M>
-    <SCRTEXT_L>Accrued Amount 2</SCRTEXT_L>
+    <REPTEXT>Accrued Am2</REPTEXT>
+    <SCRTEXT_S>Accrued A2</SCRTEXT_S>
+    <SCRTEXT_M>Qu2 Accrued Amount</SCRTEXT_M>
+    <SCRTEXT_L>Quar2 Accrued Amount</SCRTEXT_L>
     <DTELMASTER>E</DTELMASTER>
     <REFKIND>D</REFKIND>
     <ABAP_LANGUAGE_VERSION>5</ABAP_LANGUAGE_VERSION>
@@ -25,11 +25,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Importo Accantonato 2</DDTEXT>
-     <REPTEXT>Importo Ac</REPTEXT>
-     <SCRTEXT_S>Importo Ac</SCRTEXT_S>
-     <SCRTEXT_M>Importo Accanto</SCRTEXT_M>
-     <SCRTEXT_L>Importo Accantonato</SCRTEXT_L>
+     <DDTEXT>Importo rateo T2</DDTEXT>
+     <REPTEXT>Importo rateo T2</REPTEXT>
+     <SCRTEXT_S>Rateo T2</SCRTEXT_S>
+     <SCRTEXT_M>Imp. rateo T2</SCRTEXT_M>
+     <SCRTEXT_L>Importo rateo T2</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

@@ -6,10 +6,10 @@
     <ROLLNAME>/EACM/ZPREM</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/KOEIN</DOMNAME>
-    <HEADLEN>14</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>14</SCRLEN2>
-    <SCRLEN3>14</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Premium Amount</DDTEXT>
     <REPTEXT>Premium Am</REPTEXT>
     <SCRTEXT_S>Premium Am</SCRTEXT_S>
@@ -25,11 +25,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Importo Premio</DDTEXT>
-     <REPTEXT>Importo Pr</REPTEXT>
-     <SCRTEXT_S>Importo Pr</SCRTEXT_S>
-     <SCRTEXT_M>Importo Premio</SCRTEXT_M>
-     <SCRTEXT_L>Importo Premio</SCRTEXT_L>
+     <DDTEXT>Importo premio</DDTEXT>
+     <REPTEXT>Importo premio</REPTEXT>
+     <SCRTEXT_S>Imp.prem.</SCRTEXT_S>
+     <SCRTEXT_M>Importo premio</SCRTEXT_M>
+     <SCRTEXT_L>Importo premio</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

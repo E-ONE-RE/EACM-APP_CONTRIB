@@ -7,10 +7,10 @@
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/ZCPRO</DOMNAME>
     <LOGFLAG>X</LOGFLAG>
-    <HEADLEN>10</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>12</SCRLEN2>
-    <SCRLEN3>18</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Commission code.</DDTEXT>
     <REPTEXT>Comm.code.</REPTEXT>
     <SCRTEXT_S>Comm.code</SCRTEXT_S>
@@ -26,11 +26,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Codice provvigione</DDTEXT>
-     <REPTEXT>CP</REPTEXT>
-     <SCRTEXT_S>Cod. prov.</SCRTEXT_S>
-     <SCRTEXT_M>Codice prov.</SCRTEXT_M>
-     <SCRTEXT_L>Codice provvigione</SCRTEXT_L>
+     <DDTEXT>Codice commissione.</DDTEXT>
+     <REPTEXT>Cod. commissione.</REPTEXT>
+     <SCRTEXT_S>Cod. commi</SCRTEXT_S>
+     <SCRTEXT_M>Cod. commissione.</SCRTEXT_M>
+     <SCRTEXT_L>Codice commissione.</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

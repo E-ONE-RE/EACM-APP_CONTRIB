@@ -1,5 +1,5 @@
-managed implementation in class /EACM/BP_R_ZPREN unique;
-//managed with additional save implementation in class /EACM/BP_R_ZPREN unique;
+//managed implementation in class /EACM/BP_R_ZPREN unique;
+managed with additional save implementation in class /EACM/BP_R_ZPREN unique;
 strict ( 2 );
 with draft;
 extensible;
@@ -16,6 +16,8 @@ authorization master( global )
    Gjahr,
    Lifnr,
    Zcdaz;
+
+field ( readonly ) TotaleVersato, TotaleMaturato;
 
   field ( readonly )
    CreatedBy,
@@ -40,8 +42,6 @@ authorization master( global )
   static action calculateEnasarco
     parameter /eacm/A_CALC_ENAS_PAR;
 
-//  static action GenerateEnasarcoOnline
-//    parameter /EACM/A_EON_PAR;
 
   draft action Activate optimized;
   draft action Discard;

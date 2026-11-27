@@ -182,10 +182,14 @@ annotate view /EACM/C_ZPREN with
   @UI.lineItem:       [ { position: 50 } ]
   Name1;
 
-  @UI.identification: [ { position: 1240 } ]
-  @UI.lineItem:       [ { position: 1240 } ]
-  Zfpmat;
-
+//  @UI.identification: [ { position: 1240 } ]
+//  @UI.lineItem:       [ { position: 1240 } ]
+//  Zfpmat;
+@EndUserText.label: 'Totale maturato'
+ @UI.identification: [ { position: 1245 } ]
+  @UI.lineItem:       [ { position: 1245 } ]
+  TotaleMaturato;
+  
   @UI.identification: [ { position: 1250 } ]
   @UI.lineItem:       [ { position: 1250 } ]
   Zfprem;
@@ -194,9 +198,15 @@ annotate view /EACM/C_ZPREN with
   @UI.lineItem:       [ { position: 1260 } ]
   Zfspes;
 
-  @UI.identification: [ { position: 1270 } ]
-  @UI.lineItem:       [ { position: 1270 } ]
-  Zfbuto;
+//  @UI.identification: [ { position: 1270 } ]
+//  @UI.lineItem:       [ { position: 1270 } ]
+//  Zfbuto;
+
+  @EndUserText.label: 'Totale contributi'
+  @UI.identification: [ { position: 1275 } ]
+  @UI.lineItem:       [ { position: 1275 } ]
+  TotaleVersato;
+  
 
   @UI.identification: [ { position: 1280 } ]
   @UI.lineItem:       [ { position: 1280 } ]
@@ -205,6 +215,8 @@ annotate view /EACM/C_ZPREN with
   @UI.identification: [ { position: 1290 } ]
   @UI.lineItem:       [ { position: 1290 } ]
   Zstre;
+
+
 
   @UI.lineItem:       [ { position: 110 } ]
   @UI.fieldGroup:     [ { qualifier: 'M01', position: 110 } ]

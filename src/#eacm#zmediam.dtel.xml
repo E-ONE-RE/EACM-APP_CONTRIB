@@ -6,10 +6,10 @@
     <ROLLNAME>/EACM/ZMEDIAM</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/KOEIN</DOMNAME>
-    <HEADLEN>14</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>14</SCRLEN2>
-    <SCRLEN3>14</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Average Amount</DDTEXT>
     <REPTEXT>Average Am</REPTEXT>
     <SCRTEXT_S>Average Am</SCRTEXT_S>
@@ -25,11 +25,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Importo Medio</DDTEXT>
-     <REPTEXT>Importo Me</REPTEXT>
-     <SCRTEXT_S>Importo Me</SCRTEXT_S>
-     <SCRTEXT_M>Importo Medio</SCRTEXT_M>
-     <SCRTEXT_L>Importo Medio</SCRTEXT_L>
+     <DDTEXT>Importo medio</DDTEXT>
+     <REPTEXT>Importo medio</REPTEXT>
+     <SCRTEXT_S>Imp.med.</SCRTEXT_S>
+     <SCRTEXT_M>Importo medio</SCRTEXT_M>
+     <SCRTEXT_L>Importo medio</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

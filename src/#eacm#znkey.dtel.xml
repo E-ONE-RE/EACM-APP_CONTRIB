@@ -5,18 +5,19 @@
    <DD04V>
     <ROLLNAME>/EACM/ZNKEY</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
-    <DOMNAME>/EACM/CHAR4</DOMNAME>
-    <HEADLEN>10</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>10</SCRLEN2>
-    <SCRLEN3>10</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Key Number</DDTEXT>
     <REPTEXT>Key Number</REPTEXT>
     <SCRTEXT_S>Key Number</SCRTEXT_S>
     <SCRTEXT_M>Key Number</SCRTEXT_M>
     <SCRTEXT_L>Key Number</SCRTEXT_L>
     <DTELMASTER>E</DTELMASTER>
-    <REFKIND>D</REFKIND>
+    <DATATYPE>CHAR</DATATYPE>
+    <LENG>000004</LENG>
+    <OUTPUTLEN>000004</OUTPUTLEN>
     <ABAP_LANGUAGE_VERSION>5</ABAP_LANGUAGE_VERSION>
    </DD04V>
    <I18N_LANGS>
@@ -25,11 +26,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Numero Chiave</DDTEXT>
-     <REPTEXT>Numero Chi</REPTEXT>
-     <SCRTEXT_S>Numero Chi</SCRTEXT_S>
-     <SCRTEXT_M>Numero Chiave</SCRTEXT_M>
-     <SCRTEXT_L>Numero Chiave</SCRTEXT_L>
+     <DDTEXT>Numero chiave</DDTEXT>
+     <REPTEXT>Numero chiave</REPTEXT>
+     <SCRTEXT_S>N.chiave</SCRTEXT_S>
+     <SCRTEXT_M>Numero chiave</SCRTEXT_M>
+     <SCRTEXT_L>Numero chiave</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

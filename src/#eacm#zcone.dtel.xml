@@ -6,10 +6,10 @@
     <ROLLNAME>/EACM/ZCONE</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/DEC3_2</DOMNAME>
-    <HEADLEN>17</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>15</SCRLEN2>
-    <SCRLEN3>17</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Contribution Rate</DDTEXT>
     <REPTEXT>Contributi</REPTEXT>
     <SCRTEXT_S>Contributi</SCRTEXT_S>
@@ -25,11 +25,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Aliquota Contribuzione</DDTEXT>
-     <REPTEXT>Aliquota C</REPTEXT>
-     <SCRTEXT_S>Aliquota C</SCRTEXT_S>
-     <SCRTEXT_M>Aliquota Contri</SCRTEXT_M>
-     <SCRTEXT_L>Aliquota Contribuzio</SCRTEXT_L>
+     <DDTEXT>Aliquota contributo</DDTEXT>
+     <REPTEXT>Contributi</REPTEXT>
+     <SCRTEXT_S>Contr.</SCRTEXT_S>
+     <SCRTEXT_M>Aliq. contributo</SCRTEXT_M>
+     <SCRTEXT_L>Aliquota contributo</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

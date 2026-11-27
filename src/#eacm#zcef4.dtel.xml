@@ -6,15 +6,15 @@
     <ROLLNAME>/EACM/ZCEF4</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/KOEIN</DOMNAME>
-    <HEADLEN>18</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>15</SCRLEN2>
-    <SCRLEN3>18</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Effective Amount 4</DDTEXT>
-    <REPTEXT>Effective</REPTEXT>
-    <SCRTEXT_S>Effective</SCRTEXT_S>
-    <SCRTEXT_M>Effective Amoun</SCRTEXT_M>
-    <SCRTEXT_L>Effective Amount 4</SCRTEXT_L>
+    <REPTEXT>Effective4</REPTEXT>
+    <SCRTEXT_S>Effective4</SCRTEXT_S>
+    <SCRTEXT_M>Qu4 Effective Amoun</SCRTEXT_M>
+    <SCRTEXT_L>Quar4 Effective Amount</SCRTEXT_L>
     <DTELMASTER>E</DTELMASTER>
     <REFKIND>D</REFKIND>
     <ABAP_LANGUAGE_VERSION>5</ABAP_LANGUAGE_VERSION>
@@ -25,11 +25,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Importo Effettivo 4</DDTEXT>
-     <REPTEXT>Importo Ef</REPTEXT>
-     <SCRTEXT_S>Importo Ef</SCRTEXT_S>
-     <SCRTEXT_M>Importo Effetti</SCRTEXT_M>
-     <SCRTEXT_L>Importo Effettivo 4</SCRTEXT_L>
+     <DDTEXT>Importo effettivo T4</DDTEXT>
+     <REPTEXT>Importo effettivo T4</REPTEXT>
+     <SCRTEXT_S>Eff. T4</SCRTEXT_S>
+     <SCRTEXT_M>Imp. effettivo T4</SCRTEXT_M>
+     <SCRTEXT_L>Importo effettivo T4</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

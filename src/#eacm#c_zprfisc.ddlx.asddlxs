@@ -45,6 +45,70 @@ annotate view /EACM/C_ZPRFISC with
       position: 50,
       type: #FIELDGROUP_REFERENCE,
       targetQualifier: 'Period4'
+    },
+    {
+      label: 'Periodo 5',
+      id: 'Period5',
+      purpose: #STANDARD,
+      position: 60,
+      type: #FIELDGROUP_REFERENCE,
+      targetQualifier: 'Period5'
+    },
+    {
+      label: 'Periodo 6',
+      id: 'Period6',
+      purpose: #STANDARD,
+      position: 70,
+      type: #FIELDGROUP_REFERENCE,
+      targetQualifier: 'Period6'
+    },
+    {
+      label: 'Periodo 7',
+      id: 'Period7',
+      purpose: #STANDARD,
+      position: 80,
+      type: #FIELDGROUP_REFERENCE,
+      targetQualifier: 'Period7'
+    },
+    {
+      label: 'Periodo 8',
+      id: 'Period8',
+      purpose: #STANDARD,
+      position: 90,
+      type: #FIELDGROUP_REFERENCE,
+      targetQualifier: 'Period8'
+    },
+    {
+      label: 'Periodo 9',
+      id: 'Period9',
+      purpose: #STANDARD,
+      position: 100,
+      type: #FIELDGROUP_REFERENCE,
+      targetQualifier: 'Period9'
+    },
+    {
+      label: 'Periodo 10',
+      id: 'Period10',
+      purpose: #STANDARD,
+      position: 110,
+      type: #FIELDGROUP_REFERENCE,
+      targetQualifier: 'Period10'
+    },
+    {
+      label: 'Periodo 11',
+      id: 'Period11',
+      purpose: #STANDARD,
+      position: 120,
+      type: #FIELDGROUP_REFERENCE,
+      targetQualifier: 'Period11'
+    },
+    {
+      label: 'Periodo 12',
+      id: 'Period12',
+      purpose: #STANDARD,
+      position: 130,
+      type: #FIELDGROUP_REFERENCE,
+      targetQualifier: 'Period12'
     }
   ]
 
@@ -116,6 +180,7 @@ annotate view /EACM/C_ZPRFISC with
   } ]
   Lifnr;
 
+  @EndUserText.label: 'FISC Commissions amount'
   @UI.fieldGroup: [ {
     qualifier: 'Common',
     position: 60
@@ -143,6 +208,7 @@ annotate view /EACM/C_ZPRFISC with
   } ]
   Ztpmf;
 
+  @EndUserText.label: 'FISC Contribution'
   @UI.fieldGroup: [ {
     qualifier: 'Common',
     position: 90
@@ -161,6 +227,7 @@ annotate view /EACM/C_ZPRFISC with
   } ]
   Mesi;
 
+  @EndUserText.label: 'FISC Commissions amount 1'
   @UI.fieldGroup: [ {
     qualifier: 'Period1',
     position: 10
@@ -170,6 +237,7 @@ annotate view /EACM/C_ZPRFISC with
   } ]
   Zimprv1;
 
+  @EndUserText.label: 'Processing Status 1'
   @UI.fieldGroup: [ {
     qualifier: 'Period1',
     position: 20
@@ -179,6 +247,7 @@ annotate view /EACM/C_ZPRFISC with
   } ]
   Ztprc1;
 
+  @EndUserText.label: 'FISC Contribution 1'
   @UI.fieldGroup: [ {
     qualifier: 'Period1',
     position: 30
@@ -188,6 +257,7 @@ annotate view /EACM/C_ZPRFISC with
   } ]
   Zfisc1;
 
+  @EndUserText.label: 'Rate to Apply 1'
   @UI.fieldGroup: [ {
     qualifier: 'Period1',
     position: 40
@@ -197,6 +267,7 @@ annotate view /EACM/C_ZPRFISC with
   } ]
   Zper1;
 
+  @EndUserText.label: 'FISC Commissions amount 2'
   @UI.fieldGroup: [ {
     qualifier: 'Period2',
     position: 10
@@ -206,6 +277,7 @@ annotate view /EACM/C_ZPRFISC with
   } ]
   Zimprv2;
 
+  @EndUserText.label: 'Processing Status 2'
   @UI.fieldGroup: [ {
     qualifier: 'Period2',
     position: 20
@@ -215,6 +287,7 @@ annotate view /EACM/C_ZPRFISC with
   } ]
   Ztprc2;
 
+  @EndUserText.label: 'FISC Contribution 2'
   @UI.fieldGroup: [ {
     qualifier: 'Period2',
     position: 30
@@ -224,6 +297,7 @@ annotate view /EACM/C_ZPRFISC with
   } ]
   Zfisc2;
 
+  @EndUserText.label: 'Rate to Apply 2'
   @UI.fieldGroup: [ {
     qualifier: 'Period2',
     position: 40
@@ -233,6 +307,7 @@ annotate view /EACM/C_ZPRFISC with
   } ]
   Zper2;
 
+  @EndUserText.label: 'FISC Commissions amount 3'
   @UI.fieldGroup: [ {
     qualifier: 'Period3',
     position: 10
@@ -242,6 +317,7 @@ annotate view /EACM/C_ZPRFISC with
   } ]
   Zimprv3;
 
+  @EndUserText.label: 'Processing Status 3'
   @UI.fieldGroup: [ {
     qualifier: 'Period3',
     position: 20
@@ -251,6 +327,7 @@ annotate view /EACM/C_ZPRFISC with
   } ]
   Ztprc3;
 
+  @EndUserText.label: 'FISC Contribution 3'
   @UI.fieldGroup: [ {
     qualifier: 'Period3',
     position: 30
@@ -260,6 +337,7 @@ annotate view /EACM/C_ZPRFISC with
   } ]
   Zfisc3;
 
+  @EndUserText.label: 'Rate to Apply 3'
   @UI.fieldGroup: [ {
     qualifier: 'Period3',
     position: 40
@@ -269,6 +347,7 @@ annotate view /EACM/C_ZPRFISC with
   } ]
   Zper3;
 
+  @EndUserText.label: 'FISC Commissions amount 4'
   @UI.fieldGroup: [ {
     qualifier: 'Period4',
     position: 10
@@ -278,6 +357,7 @@ annotate view /EACM/C_ZPRFISC with
   } ]
   Zimprv4;
 
+  @EndUserText.label: 'Processing Status 4'
   @UI.fieldGroup: [ {
     qualifier: 'Period4',
     position: 20
@@ -287,6 +367,7 @@ annotate view /EACM/C_ZPRFISC with
   } ]
   Ztprc4;
 
+  @EndUserText.label: 'FISC Contribution 4'
   @UI.fieldGroup: [ {
     qualifier: 'Period4',
     position: 30
@@ -296,6 +377,7 @@ annotate view /EACM/C_ZPRFISC with
   } ]
   Zfisc4;
 
+  @EndUserText.label: 'Rate to Apply 4'
   @UI.fieldGroup: [ {
     qualifier: 'Period4',
     position: 40
@@ -305,100 +387,324 @@ annotate view /EACM/C_ZPRFISC with
   } ]
   Zper4;
 
-  @UI.hidden: true
+  @EndUserText.label: 'FISC Commissions amount 5'
+  @UI.fieldGroup: [ {
+    qualifier: 'Period5',
+    position: 10
+  } ]
+  @UI.lineItem: [ {
+    position: 270
+  } ]
   Zimprv5;
 
-  @UI.hidden: true
+  @EndUserText.label: 'Processing Status 5'
+  @UI.fieldGroup: [ {
+    qualifier: 'Period5',
+    position: 20
+  } ]
+  @UI.lineItem: [ {
+    position: 280
+  } ]
   Ztprc5;
 
-  @UI.hidden: true
+  @EndUserText.label: 'FISC Contribution 5'
+  @UI.fieldGroup: [ {
+    qualifier: 'Period5',
+    position: 30
+  } ]
+  @UI.lineItem: [ {
+    position: 290
+  } ]
   Zfisc5;
 
-  @UI.hidden: true
+  @EndUserText.label: 'Rate to Apply 5'
+  @UI.fieldGroup: [ {
+    qualifier: 'Period5',
+    position: 40
+  } ]
+  @UI.lineItem: [ {
+    position: 300
+  } ]
   Zper5;
 
-  @UI.hidden: true
+  @EndUserText.label: 'FISC Commissions amount 6'
+  @UI.fieldGroup: [ {
+    qualifier: 'Period6',
+    position: 10
+  } ]
+  @UI.lineItem: [ {
+    position: 310
+  } ]
   Zimprv6;
 
-  @UI.hidden: true
+  @EndUserText.label: 'Processing Status 6'
+  @UI.fieldGroup: [ {
+    qualifier: 'Period6',
+    position: 20
+  } ]
+  @UI.lineItem: [ {
+    position: 320
+  } ]
   Ztprc6;
 
-  @UI.hidden: true
+  @EndUserText.label: 'FISC Contribution 6'
+  @UI.fieldGroup: [ {
+    qualifier: 'Period6',
+    position: 30
+  } ]
+  @UI.lineItem: [ {
+    position: 330
+  } ]
   Zfisc6;
 
-  @UI.hidden: true
+  @EndUserText.label: 'Rate to Apply 6'
+  @UI.fieldGroup: [ {
+    qualifier: 'Period6',
+    position: 40
+  } ]
+  @UI.lineItem: [ {
+    position: 340
+  } ]
   Zper6;
 
-  @UI.hidden: true
+  @EndUserText.label: 'FISC Commissions amount 7'
+  @UI.fieldGroup: [ {
+    qualifier: 'Period7',
+    position: 10
+  } ]
+  @UI.lineItem: [ {
+    position: 350
+  } ]
   Zimprv7;
 
-  @UI.hidden: true
+  @EndUserText.label: 'Processing Status 7'
+  @UI.fieldGroup: [ {
+    qualifier: 'Period7',
+    position: 20
+  } ]
+  @UI.lineItem: [ {
+    position: 360
+  } ]
   Ztprc7;
 
-  @UI.hidden: true
+  @EndUserText.label: 'FISC Contribution 7'
+  @UI.fieldGroup: [ {
+    qualifier: 'Period7',
+    position: 30
+  } ]
+  @UI.lineItem: [ {
+    position: 370
+  } ]
   Zfisc7;
 
-  @UI.hidden: true
+  @EndUserText.label: 'Rate to Apply 7'
+  @UI.fieldGroup: [ {
+    qualifier: 'Period7',
+    position: 40
+  } ]
+  @UI.lineItem: [ {
+    position: 380
+  } ]
   Zper7;
 
-  @UI.hidden: true
+  @EndUserText.label: 'FISC Commissions amount 8'
+  @UI.fieldGroup: [ {
+    qualifier: 'Period8',
+    position: 10
+  } ]
+  @UI.lineItem: [ {
+    position: 390
+  } ]
   Zimprv8;
 
-  @UI.hidden: true
+  @EndUserText.label: 'Processing Status 8'
+  @UI.fieldGroup: [ {
+    qualifier: 'Period8',
+    position: 20
+  } ]
+  @UI.lineItem: [ {
+    position: 400
+  } ]
   Ztprc8;
 
-  @UI.hidden: true
+  @EndUserText.label: 'FISC Contribution 8'
+  @UI.fieldGroup: [ {
+    qualifier: 'Period8',
+    position: 30
+  } ]
+  @UI.lineItem: [ {
+    position: 410
+  } ]
   Zfisc8;
 
-  @UI.hidden: true
+  @EndUserText.label: 'Rate to Apply 8'
+  @UI.fieldGroup: [ {
+    qualifier: 'Period8',
+    position: 40
+  } ]
+  @UI.lineItem: [ {
+    position: 420
+  } ]
   Zper8;
 
-  @UI.hidden: true
+  @EndUserText.label: 'FISC Commissions amount 9'
+  @UI.fieldGroup: [ {
+    qualifier: 'Period9',
+    position: 10
+  } ]
+  @UI.lineItem: [ {
+    position: 430
+  } ]
   Zimprv9;
 
-  @UI.hidden: true
+  @EndUserText.label: 'Processing Status 9'
+  @UI.fieldGroup: [ {
+    qualifier: 'Period9',
+    position: 20
+  } ]
+  @UI.lineItem: [ {
+    position: 440
+  } ]
   Ztprc9;
 
-  @UI.hidden: true
+  @EndUserText.label: 'FISC Contribution 9'
+  @UI.fieldGroup: [ {
+    qualifier: 'Period9',
+    position: 30
+  } ]
+  @UI.lineItem: [ {
+    position: 450
+  } ]
   Zfisc9;
 
-  @UI.hidden: true
+  @EndUserText.label: 'Rate to Apply 9'
+  @UI.fieldGroup: [ {
+    qualifier: 'Period9',
+    position: 40
+  } ]
+  @UI.lineItem: [ {
+    position: 460
+  } ]
   Zper9;
 
-  @UI.hidden: true
+  @EndUserText.label: 'FISC Commissions amount 10'
+  @UI.fieldGroup: [ {
+    qualifier: 'Period10',
+    position: 10
+  } ]
+  @UI.lineItem: [ {
+    position: 470
+  } ]
   Zimprv10;
 
-  @UI.hidden: true
+  @EndUserText.label: 'Processing Status 10'
+  @UI.fieldGroup: [ {
+    qualifier: 'Period10',
+    position: 20
+  } ]
+  @UI.lineItem: [ {
+    position: 480
+  } ]
   Ztprc10;
 
-  @UI.hidden: true
+  @EndUserText.label: 'FISC Contribution 10'
+  @UI.fieldGroup: [ {
+    qualifier: 'Period10',
+    position: 30
+  } ]
+  @UI.lineItem: [ {
+    position: 490
+  } ]
   Zfisc10;
 
-  @UI.hidden: true
+  @EndUserText.label: 'Rate to Apply 10'
+  @UI.fieldGroup: [ {
+    qualifier: 'Period10',
+    position: 40
+  } ]
+  @UI.lineItem: [ {
+    position: 500
+  } ]
   Zper10;
 
-  @UI.hidden: true
+  @EndUserText.label: 'FISC Commissions amount 11'
+  @UI.fieldGroup: [ {
+    qualifier: 'Period11',
+    position: 10
+  } ]
+  @UI.lineItem: [ {
+    position: 510
+  } ]
   Zimprv11;
 
-  @UI.hidden: true
+  @EndUserText.label: 'Processing Status 11'
+  @UI.fieldGroup: [ {
+    qualifier: 'Period11',
+    position: 20
+  } ]
+  @UI.lineItem: [ {
+    position: 520
+  } ]
   Ztprc11;
 
-  @UI.hidden: true
+  @EndUserText.label: 'FISC Contribution 11'
+  @UI.fieldGroup: [ {
+    qualifier: 'Period11',
+    position: 30
+  } ]
+  @UI.lineItem: [ {
+    position: 530
+  } ]
   Zfisc11;
 
-  @UI.hidden: true
+  @EndUserText.label: 'Rate to Apply 11'
+  @UI.fieldGroup: [ {
+    qualifier: 'Period11',
+    position: 40
+  } ]
+  @UI.lineItem: [ {
+    position: 540
+  } ]
   Zper11;
 
-  @UI.hidden: true
+  @EndUserText.label: 'FISC Commissions amount 12'
+  @UI.fieldGroup: [ {
+    qualifier: 'Period12',
+    position: 10
+  } ]
+  @UI.lineItem: [ {
+    position: 550
+  } ]
   Zimprv12;
 
-  @UI.hidden: true
+  @EndUserText.label: 'Processing Status 12'
+  @UI.fieldGroup: [ {
+    qualifier: 'Period12',
+    position: 20
+  } ]
+  @UI.lineItem: [ {
+    position: 560
+  } ]
   Ztprc12;
 
-  @UI.hidden: true
+  @EndUserText.label: 'FISC Contribution 12'
+  @UI.fieldGroup: [ {
+    qualifier: 'Period12',
+    position: 30
+  } ]
+  @UI.lineItem: [ {
+    position: 570
+  } ]
   Zfisc12;
 
-  @UI.hidden: true
+  @EndUserText.label: 'Rate to Apply 12'
+  @UI.fieldGroup: [ {
+    qualifier: 'Period12',
+    position: 40
+  } ]
+  @UI.lineItem: [ {
+    position: 580
+  } ]
   Zper12;
 
   @UI.hidden: true

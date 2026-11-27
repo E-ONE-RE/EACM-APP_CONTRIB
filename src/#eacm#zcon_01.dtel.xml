@@ -6,15 +6,15 @@
     <ROLLNAME>/EACM/ZCON_01</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/ZCON</DOMNAME>
-    <HEADLEN>20</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>15</SCRLEN2>
-    <SCRLEN3>20</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Contribution Rate 01</DDTEXT>
-    <REPTEXT>Accounting</REPTEXT>
-    <SCRTEXT_S>Accounting</SCRTEXT_S>
-    <SCRTEXT_M>Accounting 01</SCRTEXT_M>
-    <SCRTEXT_L>Accounting 01</SCRTEXT_L>
+    <REPTEXT>Accounting01</REPTEXT>
+    <SCRTEXT_S>Account.1</SCRTEXT_S>
+    <SCRTEXT_M>Jan Accounting</SCRTEXT_M>
+    <SCRTEXT_L>Jan Accounting</SCRTEXT_L>
     <DTELMASTER>E</DTELMASTER>
     <REFKIND>D</REFKIND>
     <ABAP_LANGUAGE_VERSION>5</ABAP_LANGUAGE_VERSION>
@@ -25,11 +25,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Aliquota Contribuzione 01</DDTEXT>
-     <REPTEXT>Aliquota C</REPTEXT>
-     <SCRTEXT_S>Aliquota C</SCRTEXT_S>
-     <SCRTEXT_M>Aliquota Contri</SCRTEXT_M>
-     <SCRTEXT_L>Aliquota Contribuzio</SCRTEXT_L>
+     <DDTEXT>Aliquota contributo gennaio</DDTEXT>
+     <REPTEXT>Contabilizzazione gennaio</REPTEXT>
+     <SCRTEXT_S>Cont. Gen</SCRTEXT_S>
+     <SCRTEXT_M>Contabilizz. Gen</SCRTEXT_M>
+     <SCRTEXT_L>Contabilizzazione gennaio</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

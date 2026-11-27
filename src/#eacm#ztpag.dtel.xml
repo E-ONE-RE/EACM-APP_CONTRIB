@@ -6,10 +6,10 @@
     <ROLLNAME>/EACM/ZTPAG</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/ZTPAG</DOMNAME>
-    <HEADLEN>15</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>15</SCRLEN2>
-    <SCRLEN3>20</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Agent type code</DDTEXT>
     <REPTEXT>Agent type code</REPTEXT>
     <SCRTEXT_S>Ag.code</SCRTEXT_S>
@@ -26,9 +26,9 @@
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
      <DDTEXT>Codice tipo agente</DDTEXT>
-     <REPTEXT>Cod.tipo agente</REPTEXT>
-     <SCRTEXT_S>Cod.tp.age</SCRTEXT_S>
-     <SCRTEXT_M>Cod.tipo agente</SCRTEXT_M>
+     <REPTEXT>Codice tipo agente</REPTEXT>
+     <SCRTEXT_S>Cod. ag.</SCRTEXT_S>
+     <SCRTEXT_M>Cod. tipo agente</SCRTEXT_M>
      <SCRTEXT_L>Codice tipo agente</SCRTEXT_L>
     </item>
    </DD04_TEXTS>

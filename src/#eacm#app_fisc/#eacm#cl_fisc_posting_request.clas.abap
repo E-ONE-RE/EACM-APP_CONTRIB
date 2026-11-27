@@ -27,12 +27,15 @@ CLASS /eacm/cl_fisc_posting_request DEFINITION
       RETURNING VALUE(rs_result) TYPE ty_schedule_result
       RAISING /eacm/cx_eacm_posting.
 
+protected section.
   PRIVATE SECTION.
     CLASS-DATA gt_pending_selection TYPE tt_selection.
 ENDCLASS.
 
 
-CLASS /eacm/cl_fisc_posting_request IMPLEMENTATION.
+
+CLASS /EACM/CL_FISC_POSTING_REQUEST IMPLEMENTATION.
+
 
   METHOD enqueue.
     DATA(lo_service) = NEW /eacm/cl_fisc_posting( ).
@@ -140,4 +143,3 @@ CLASS /eacm/cl_fisc_posting_request IMPLEMENTATION.
     ENDTRY.
   ENDMETHOD.
 ENDCLASS.
-

@@ -6,10 +6,10 @@
     <ROLLNAME>/EACM/ZBUTO_TR</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/KOEIN</DOMNAME>
-    <HEADLEN>21</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>15</SCRLEN2>
-    <SCRLEN3>20</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Transfer Total Amount</DDTEXT>
     <REPTEXT>Transfer T</REPTEXT>
     <SCRTEXT_S>Transfer T</SCRTEXT_S>
@@ -25,11 +25,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Importo Totale Trasferimento</DDTEXT>
-     <REPTEXT>Importo To</REPTEXT>
-     <SCRTEXT_S>Importo To</SCRTEXT_S>
-     <SCRTEXT_M>Importo Totale</SCRTEXT_M>
-     <SCRTEXT_L>Importo Totale Trasf</SCRTEXT_L>
+     <DDTEXT>Importo totale trasferimento</DDTEXT>
+     <REPTEXT>Importo totale trasferimento</REPTEXT>
+     <SCRTEXT_S>Tot.trasf.</SCRTEXT_S>
+     <SCRTEXT_M>Totale trasf.</SCRTEXT_M>
+     <SCRTEXT_L>Importo totale trasferimento</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

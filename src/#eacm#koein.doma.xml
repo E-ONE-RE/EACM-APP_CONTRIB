@@ -10,6 +10,7 @@
     <OUTPUTLEN>000014</OUTPUTLEN>
     <DECIMALS>000002</DECIMALS>
     <DDTEXT>Condition Amount</DDTEXT>
+    <DOMMASTER>E</DOMMASTER>
    </DD01V>
   </asx:values>
  </asx:abap>

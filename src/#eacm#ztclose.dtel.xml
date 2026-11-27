@@ -6,10 +6,10 @@
     <ROLLNAME>/EACM/ZTCLOSE</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/CHAR4</DOMNAME>
-    <HEADLEN>12</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>12</SCRLEN2>
-    <SCRLEN3>12</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Closure Type</DDTEXT>
     <REPTEXT>Closure Ty</REPTEXT>
     <SCRTEXT_S>Closure Ty</SCRTEXT_S>
@@ -25,11 +25,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Tipo Chiusura</DDTEXT>
-     <REPTEXT>Tipo Chius</REPTEXT>
-     <SCRTEXT_S>Tipo Chius</SCRTEXT_S>
-     <SCRTEXT_M>Tipo Chiusura</SCRTEXT_M>
-     <SCRTEXT_L>Tipo Chiusura</SCRTEXT_L>
+     <DDTEXT>Tipo chiusura</DDTEXT>
+     <REPTEXT>Tipo chiusura</REPTEXT>
+     <SCRTEXT_S>Tipo ch.</SCRTEXT_S>
+     <SCRTEXT_M>Tipo chiusura</SCRTEXT_M>
+     <SCRTEXT_L>Tipo chiusura</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

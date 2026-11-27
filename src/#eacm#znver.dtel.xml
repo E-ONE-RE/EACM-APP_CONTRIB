@@ -6,10 +6,10 @@
     <ROLLNAME>/EACM/ZNVER</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/ZNVER</DOMNAME>
-    <HEADLEN>06</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>15</SCRLEN2>
-    <SCRLEN3>20</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Version number</DDTEXT>
     <REPTEXT>N.Ver.</REPTEXT>
     <SCRTEXT_S>Version n.</SCRTEXT_S>
@@ -26,9 +26,9 @@
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
      <DDTEXT>Numero versione</DDTEXT>
-     <REPTEXT>N.Ver.</REPTEXT>
-     <SCRTEXT_S>Num. vers.</SCRTEXT_S>
-     <SCRTEXT_M>Numero vers.</SCRTEXT_M>
+     <REPTEXT>N. versione</REPTEXT>
+     <SCRTEXT_S>N. vers.</SCRTEXT_S>
+     <SCRTEXT_M>Numero versione</SCRTEXT_M>
      <SCRTEXT_L>Numero versione</SCRTEXT_L>
     </item>
    </DD04_TEXTS>

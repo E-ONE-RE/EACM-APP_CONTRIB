@@ -114,6 +114,7 @@ CLASS /eacm/cl_eacm_zprfirr_posting DEFINITION
         debit_account           TYPE c LENGTH 10,
         cost_account            TYPE c LENGTH 10,
         kostl                   TYPE kostl,
+        debit_prctr             TYPE prctr,
         prctr                   TYPE prctr,
         final_period            TYPE abap_bool,
         terminated              TYPE abap_bool,
@@ -134,7 +135,6 @@ CLASS /eacm/cl_eacm_zprfirr_posting DEFINITION
     DATA mt_zpraa TYPE STANDARD TABLE OF /eacm/zpraa WITH DEFAULT KEY.
     DATA mt_zpr28 TYPE STANDARD TABLE OF /eacm/zpr28 WITH DEFAULT KEY.
     DATA mt_zpr41 TYPE STANDARD TABLE OF /eacm/zpr41 WITH DEFAULT KEY.
-    DATA mt_tvko  TYPE STANDARD TABLE OF /eacm/tvko WITH DEFAULT KEY.
     DATA ms_zpr01 TYPE /eacm/zpr01.
     DATA mv_kokrs TYPE kokrs.
     DATA mv_company_currency TYPE waers.
@@ -258,7 +258,8 @@ CLASS /eacm/cl_eacm_zprfirr_posting DEFINITION
         iv_message TYPE string.
 
     METHODS mark_firr_row_posted
-      IMPORTING is_status TYPE /eacm/job_firr.
+      IMPORTING is_status TYPE /eacm/job_firr
+      RETURNING VALUE(rv_success) TYPE abap_bool.
 
     METHODS recover_in_process_status
       IMPORTING is_status TYPE /eacm/job_firr
@@ -273,7 +274,9 @@ CLASS /eacm/cl_eacm_zprfirr_posting DEFINITION
 ENDCLASS.
 
 
-CLASS /eacm/cl_eacm_zprfirr_posting IMPLEMENTATION.
+
+CLASS /EACM/CL_EACM_ZPRFIRR_POSTING IMPLEMENTATION.
+
 
   METHOD execute.
     DATA lo_api TYPE REF TO /eacm/cl_eacm_journal_post_api.
@@ -361,10 +364,6 @@ CLASS /eacm/cl_eacm_zprfirr_posting IMPLEMENTATION.
       WHERE bukrs = @is_selection-bukrs
       INTO ( @mv_company_currency, @mv_kokrs ).
 
-    SELECT *
-      FROM /eacm/tvko
-      WHERE bukrs = @is_selection-bukrs
-      INTO TABLE @mt_tvko.
   ENDMETHOD.
 
 
@@ -645,34 +644,57 @@ CLASS /eacm/cl_eacm_zprfirr_posting IMPLEMENTATION.
 
   METHOD fill_control_area.
     DATA lv_aufnr TYPE aufnr.
+    DATA lv_debit_kostl TYPE kostl.
 
-    CLEAR: cs_doc-kostl, cs_doc-prctr.
+    CLEAR: cs_doc-kostl, cs_doc-debit_prctr, cs_doc-prctr.
 
-    LOOP AT mt_tvko ASSIGNING FIELD-SYMBOL(<ls_tvko>). "#EC CI_NOORDER  "#EC WARNOK
+    " Riga debito: il programma FIRR originale applica il fallback
+    " per KOKRS/VKORG quando non trova il profit center dell'agente.
+    contr_area(
+      EXPORTING
+        iv_bukrs = cs_doc-bukrs
+        iv_vkorg = cs_doc-vkorg
+        iv_kokrs = mv_kokrs
+        iv_zcdaz = cs_doc-zcdaz
+        iv_case  = '1'
+      CHANGING
+        cv_kostl = lv_debit_kostl
+        cv_aufnr = lv_aufnr
+        cv_prctr = cs_doc-debit_prctr ).
+
+    IF cs_doc-debit_prctr IS INITIAL.
       contr_area(
         EXPORTING
-          iv_bukrs = <ls_tvko>-bukrs
-          iv_vkorg = <ls_tvko>-vkorg
+          iv_bukrs = cs_doc-bukrs
+          iv_vkorg = cs_doc-vkorg
           iv_kokrs = mv_kokrs
           iv_zcdaz = cs_doc-zcdaz
-          iv_case  = '1'
+          iv_case  = '2'
         CHANGING
-          cv_kostl = cs_doc-kostl
+          cv_kostl = lv_debit_kostl
           cv_aufnr = lv_aufnr
-          cv_prctr = cs_doc-prctr ).
+          cv_prctr = cs_doc-debit_prctr ).
+    ENDIF.
 
-      IF cs_doc-kostl IS NOT INITIAL OR cs_doc-prctr IS NOT INITIAL.
-        EXIT.
-      ENDIF.
-    ENDLOOP.
+    " Riga costo: il fallback originale dipende invece dal centro di costo.
+    CLEAR lv_aufnr.
+    contr_area(
+      EXPORTING
+        iv_bukrs = cs_doc-bukrs
+        iv_vkorg = cs_doc-vkorg
+        iv_kokrs = mv_kokrs
+        iv_zcdaz = cs_doc-zcdaz
+        iv_case  = '1'
+      CHANGING
+        cv_kostl = cs_doc-kostl
+        cv_aufnr = lv_aufnr
+        cv_prctr = cs_doc-prctr ).
 
-    CHECK cs_doc-kostl IS INITIAL AND cs_doc-prctr IS INITIAL.
-
-    LOOP AT mt_tvko ASSIGNING <ls_tvko>. "#EC CI_NOORDER  "#EC WARNOK
+    IF cs_doc-kostl IS INITIAL.
       contr_area(
         EXPORTING
-          iv_bukrs = <ls_tvko>-bukrs
-          iv_vkorg = <ls_tvko>-vkorg
+          iv_bukrs = cs_doc-bukrs
+          iv_vkorg = cs_doc-vkorg
           iv_kokrs = mv_kokrs
           iv_zcdaz = cs_doc-zcdaz
           iv_case  = '2'
@@ -680,11 +702,7 @@ CLASS /eacm/cl_eacm_zprfirr_posting IMPLEMENTATION.
           cv_kostl = cs_doc-kostl
           cv_aufnr = lv_aufnr
           cv_prctr = cs_doc-prctr ).
-
-      IF cs_doc-kostl IS NOT INITIAL OR cs_doc-prctr IS NOT INITIAL.
-        EXIT.
-      ENDIF.
-    ENDLOOP.
+    ENDIF.
   ENDMETHOD.
 
 
@@ -899,7 +917,7 @@ CLASS /eacm/cl_eacm_zprfirr_posting IMPLEMENTATION.
       currency_code     = is_doc-waerk
       debit_credit_code = COND #( WHEN is_doc-amount < 0 THEN 'S' ELSE 'H' )
       assignment_ref    = lv_zuonr
-      profit_center     = is_doc-prctr
+      profit_center     = is_doc-debit_prctr
       item_text         = 'eACM - FIRR' ) TO rs_request-items.
 
     APPEND VALUE /eacm/cl_eacm_journal_post_api=>ty_gl_item(
@@ -941,7 +959,34 @@ CLASS /eacm/cl_eacm_zprfirr_posting IMPLEMENTATION.
         INTO @DATA(lv_status).
 
       IF sy-subrc = 0.
-        IF lv_status = 'C' OR lv_status = 'W'.
+        IF lv_status = 'C'.
+          " Il documento e' gia stato creato da un'esecuzione precedente,
+          " ma i flag FIRR possono essere rimasti a C. Riallineali senza
+          " generare una seconda contabilizzazione.
+          IF mark_firr_row_posted( ls_status ) = abap_true.
+            UPDATE /eacm/job_firr
+              SET changed_by   = @sy-uname,
+                  changed_at   = @lv_now,
+                  last_message = 'Stato /EACM/ZPRFIRR riallineato al job gia contabilizzato'
+              WHERE bukrs     = @ls_status-bukrs
+                AND vkorg     = @ls_status-vkorg
+                AND gjahr     = @ls_status-gjahr
+                AND zcdaz     = @ls_status-zcdaz
+                AND period_no = @ls_status-period_no.
+          ELSE.
+            UPDATE /eacm/job_firr
+              SET status       = 'E',
+                  changed_by   = @sy-uname,
+                  changed_at   = @lv_now,
+                  last_message = 'Job contabilizzato, ma riallineamento stato /EACM/ZPRFIRR non riuscito'
+              WHERE bukrs     = @ls_status-bukrs
+                AND vkorg     = @ls_status-vkorg
+                AND gjahr     = @ls_status-gjahr
+                AND zcdaz     = @ls_status-zcdaz
+                AND period_no = @ls_status-period_no.
+          ENDIF.
+          CONTINUE.
+        ELSEIF lv_status = 'W'.
           CONTINUE.
         ENDIF.
 
@@ -1006,8 +1051,15 @@ CLASS /eacm/cl_eacm_zprfirr_posting IMPLEMENTATION.
           AND period_no = @ls_status-period_no
         INTO @DATA(lv_status).
 
-      IF sy-subrc = 0 AND ( lv_status = 'C' OR lv_status = 'W' ).
-        CONTINUE.
+      IF sy-subrc = 0.
+        IF lv_status = 'W'.
+          CONTINUE.
+        ELSEIF lv_status = 'C'.
+          " Consenti l'additional save: ENQUEUE_STATUS_REQUESTS usera'
+          " il job completato per riallineare il flag sorgente rimasto a C.
+          rv_count += 1.
+          CONTINUE.
+        ENDIF.
       ENDIF.
 
       rv_count += 1.
@@ -1074,11 +1126,40 @@ CLASS /eacm/cl_eacm_zprfirr_posting IMPLEMENTATION.
     TRY.
         rt_result = execute( ls_selection ).
 
-        READ TABLE rt_result INTO DATA(ls_error) WITH KEY success = abap_false.
-        IF sy-subrc = 0.
+        IF line_exists( rt_result[ success = abap_false ] ).
+          DATA lv_error_message TYPE string.
+
+          LOOP AT rt_result INTO DATA(ls_error) WHERE success = abap_false.
+            IF ls_error-message_text IS NOT INITIAL.
+              lv_error_message = COND #(
+                WHEN lv_error_message IS INITIAL
+                THEN ls_error-message_text
+                ELSE |{ lv_error_message }; { ls_error-message_text }| ).
+            ENDIF.
+
+            LOOP AT ls_error-message_details INTO DATA(lv_error_detail).
+              CHECK lv_error_detail IS NOT INITIAL.
+              lv_error_message = COND #(
+                WHEN lv_error_message IS INITIAL
+                THEN lv_error_detail
+                ELSE |{ lv_error_message }; { lv_error_detail }| ).
+            ENDLOOP.
+          ENDLOOP.
+
+          IF lv_error_message IS INITIAL.
+            lv_error_message = 'Contabilizzazione FIRR terminata con errori.'.
+          ENDIF.
+
+          IF strlen( lv_error_message ) > 500.
+            lv_error_message = substring(
+              val = lv_error_message
+              off = 0
+              len = 497 ) && `...`.
+          ENDIF.
+
           mark_status_error(
             is_status  = is_status
-            iv_message = ls_error-message_text ).
+            iv_message = lv_error_message ).
         ELSE.
           READ TABLE rt_result INTO DATA(ls_success) WITH KEY success = abap_true.
           IF sy-subrc = 0.
@@ -1111,7 +1192,8 @@ CLASS /eacm/cl_eacm_zprfirr_posting IMPLEMENTATION.
       vkorg        = is_doc-vkorg
       gjahr        = is_doc-gjahr
       zcdaz        = is_doc-zcdaz
-      period_no    = is_doc-period_id
+      period_no    = COND #( WHEN is_doc-annual_period = abap_true THEN '00'
+                             ELSE is_doc-period_id )
       status       = 'I'
       bldat        = is_selection-bldat
       budat        = is_selection-budat
@@ -1149,7 +1231,19 @@ CLASS /eacm/cl_eacm_zprfirr_posting IMPLEMENTATION.
     DATA lv_now TYPE /eacm/job_firr-changed_at.
     GET TIME STAMP FIELD lv_now.
 
-    mark_firr_row_posted( is_status ).
+    IF mark_firr_row_posted( is_status ) = abap_false.
+      UPDATE /eacm/job_firr
+        SET status       = 'E',
+            changed_by   = @sy-uname,
+            changed_at   = @lv_now,
+            last_message = 'Documento creato, ma aggiornamento stato /EACM/ZPRFIRR non riuscito'
+        WHERE bukrs     = @is_status-bukrs
+          AND vkorg     = @is_status-vkorg
+          AND gjahr     = @is_status-gjahr
+          AND zcdaz     = @is_status-zcdaz
+          AND period_no = @is_status-period_no.
+      RETURN.
+    ENDIF.
 
     UPDATE /eacm/job_firr
       SET status       = 'C',
@@ -1184,6 +1278,8 @@ CLASS /eacm/cl_eacm_zprfirr_posting IMPLEMENTATION.
 
 
   METHOD mark_firr_row_posted.
+    rv_success = abap_false.
+
     SELECT SINGLE *
       FROM /eacm/zprfirr
       WHERE bukrs = @is_status-bukrs
@@ -1196,17 +1292,32 @@ CLASS /eacm/cl_eacm_zprfirr_posting IMPLEMENTATION.
       RETURN.
     ENDIF.
 
-    FIELD-SYMBOLS <status> TYPE any.
-    ASSIGN COMPONENT is_status-status_field OF STRUCTURE ls_firr TO <status>.
-    IF <status> IS ASSIGNED AND <status> = 'C'.
-      <status> = 'S'.
+    DATA lv_status_field TYPE string.
+    IF is_status-period_no = '00' OR is_status-status_field = 'ZTPRC'.
+      lv_status_field = 'ZTPRC'.
+    ELSE.
+      DATA(lv_period_index) = CONV i( is_status-period_no ).
+      IF lv_period_index < 1 OR lv_period_index > 12.
+        RETURN.
+      ENDIF.
+      lv_status_field = |ZTPRC_{ CONV string( lv_period_index ) }|.
     ENDIF.
 
+    FIELD-SYMBOLS <status> TYPE any.
+    ASSIGN COMPONENT lv_status_field OF STRUCTURE ls_firr TO <status>.
+    IF <status> IS NOT ASSIGNED.
+      RETURN.
+    ENDIF.
+
+    <status> = 'S'.
+    " Lo stato complessivo diventa storicizzato soltanto con l'ultimo
+    " periodo previsto dalla periodicita FIRR.
     IF is_status-is_final = abap_true.
       ls_firr-ztprc = 'S'.
     ENDIF.
 
     MODIFY /eacm/zprfirr FROM @ls_firr.
+    rv_success = xsdbool( sy-subrc = 0 ).
   ENDMETHOD.
 
 
@@ -1261,4 +1372,3 @@ CLASS /eacm/cl_eacm_zprfirr_posting IMPLEMENTATION.
     ENDTRY.
   ENDMETHOD.
 ENDCLASS.
-

@@ -6,9 +6,10 @@
     <ROLLNAME>/EACM/ZESTRA</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/NUMC8</DOMNAME>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>15</SCRLEN2>
-    <SCRLEN3>20</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Extraction&apos;s number</DDTEXT>
     <SCRTEXT_S>Extr.num.</SCRTEXT_S>
     <SCRTEXT_M>Extraction.n.</SCRTEXT_M>
@@ -23,10 +24,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Nro di estrazione</DDTEXT>
-     <SCRTEXT_S>Nro estr.</SCRTEXT_S>
-     <SCRTEXT_M>Nro estrazione</SCRTEXT_M>
-     <SCRTEXT_L>Numero di estrazione</SCRTEXT_L>
+     <DDTEXT>Numero estrazione</DDTEXT>
+     <REPTEXT>Numero estrazione</REPTEXT>
+     <SCRTEXT_S>N. estr.</SCRTEXT_S>
+     <SCRTEXT_M>N. estrazione</SCRTEXT_M>
+     <SCRTEXT_L>Numero estrazione</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

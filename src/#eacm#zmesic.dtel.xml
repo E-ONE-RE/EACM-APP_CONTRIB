@@ -6,10 +6,10 @@
     <ROLLNAME>/EACM/ZMESIC</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/NUM2</DOMNAME>
-    <HEADLEN>12</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>12</SCRLEN2>
-    <SCRLEN3>12</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Months Count</DDTEXT>
     <REPTEXT>Months Cou</REPTEXT>
     <SCRTEXT_S>Months Cou</SCRTEXT_S>
@@ -25,11 +25,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Conteggio Mesi</DDTEXT>
-     <REPTEXT>Conteggio</REPTEXT>
-     <SCRTEXT_S>Conteggio</SCRTEXT_S>
-     <SCRTEXT_M>Conteggio Mesi</SCRTEXT_M>
-     <SCRTEXT_L>Conteggio Mesi</SCRTEXT_L>
+     <DDTEXT>Numero mesi</DDTEXT>
+     <REPTEXT>Numero mesi</REPTEXT>
+     <SCRTEXT_S>N. mesi</SCRTEXT_S>
+     <SCRTEXT_M>Numero mesi</SCRTEXT_M>
+     <SCRTEXT_L>Numero mesi</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

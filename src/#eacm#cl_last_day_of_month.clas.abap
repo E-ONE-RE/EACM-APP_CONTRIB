@@ -13,7 +13,9 @@ CLASS /eacm/cl_last_day_of_month DEFINITION
 ENDCLASS.
 
 
-CLASS /eacm/cl_last_day_of_month IMPLEMENTATION.
+
+CLASS /EACM/CL_LAST_DAY_OF_MONTH IMPLEMENTATION.
+
 
   METHOD get_last_day_of_month.
 
@@ -40,5 +42,4 @@ CLASS /eacm/cl_last_day_of_month IMPLEMENTATION.
     rv_date = lv_next_month_first_day - 1.
 
   ENDMETHOD.
-
 ENDCLASS.

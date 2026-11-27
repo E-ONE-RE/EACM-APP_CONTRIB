@@ -6,10 +6,10 @@
     <ROLLNAME>/EACM/ZMEDIAMUD</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/KOEIN</DOMNAME>
-    <HEADLEN>22</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>15</SCRLEN2>
-    <SCRLEN3>20</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Updated Average Amount</DDTEXT>
     <REPTEXT>Updated Av</REPTEXT>
     <SCRTEXT_S>Updated Av</SCRTEXT_S>
@@ -25,11 +25,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Importo Medio Aggiornato</DDTEXT>
-     <REPTEXT>Importo Me</REPTEXT>
-     <SCRTEXT_S>Importo Me</SCRTEXT_S>
-     <SCRTEXT_M>Importo Medio A</SCRTEXT_M>
-     <SCRTEXT_L>Importo Medio Aggior</SCRTEXT_L>
+     <DDTEXT>Importo medio aggiornato</DDTEXT>
+     <REPTEXT>Media aggiornata</REPTEXT>
+     <SCRTEXT_S>Med.agg.</SCRTEXT_S>
+     <SCRTEXT_M>Media aggiornata</SCRTEXT_M>
+     <SCRTEXT_L>Importo medio aggiornato</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

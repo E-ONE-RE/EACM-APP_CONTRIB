@@ -6,15 +6,15 @@
     <ROLLNAME>/EACM/ZVER_07</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/KOEIN</DOMNAME>
-    <HEADLEN>14</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>14</SCRLEN2>
-    <SCRLEN3>14</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Paid Amount 07</DDTEXT>
-    <REPTEXT>Paid Amoun</REPTEXT>
-    <SCRTEXT_S>Paid Amoun</SCRTEXT_S>
-    <SCRTEXT_M>Paid Amount 07</SCRTEXT_M>
-    <SCRTEXT_L>Paid Amount 07</SCRTEXT_L>
+    <REPTEXT>Paid Amount07</REPTEXT>
+    <SCRTEXT_S>Paid Am.7</SCRTEXT_S>
+    <SCRTEXT_M>Jul Paid Amount</SCRTEXT_M>
+    <SCRTEXT_L>Jul Paid Amount</SCRTEXT_L>
     <DTELMASTER>E</DTELMASTER>
     <REFKIND>D</REFKIND>
     <ABAP_LANGUAGE_VERSION>5</ABAP_LANGUAGE_VERSION>
@@ -25,11 +25,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Importo Versato 07</DDTEXT>
-     <REPTEXT>Importo Ve</REPTEXT>
-     <SCRTEXT_S>Importo Ve</SCRTEXT_S>
-     <SCRTEXT_M>Importo Versato</SCRTEXT_M>
-     <SCRTEXT_L>Importo Versato 07</SCRTEXT_L>
+     <DDTEXT>Importo pagato luglio</DDTEXT>
+     <REPTEXT>Importo pagato luglio</REPTEXT>
+     <SCRTEXT_S>Pag. Lug</SCRTEXT_S>
+     <SCRTEXT_M>Imp. pagato Lug</SCRTEXT_M>
+     <SCRTEXT_L>Importo pagato luglio</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

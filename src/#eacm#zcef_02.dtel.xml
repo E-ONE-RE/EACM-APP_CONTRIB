@@ -6,15 +6,15 @@
     <ROLLNAME>/EACM/ZCEF_02</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/KOEIN</DOMNAME>
-    <HEADLEN>19</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>15</SCRLEN2>
-    <SCRLEN3>19</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Effective Amount 02</DDTEXT>
-    <REPTEXT>Effective</REPTEXT>
-    <SCRTEXT_S>Effective</SCRTEXT_S>
-    <SCRTEXT_M>Effective Amoun</SCRTEXT_M>
-    <SCRTEXT_L>Effective Amount 02</SCRTEXT_L>
+    <REPTEXT>Effective02</REPTEXT>
+    <SCRTEXT_S>Effective2</SCRTEXT_S>
+    <SCRTEXT_M>Feb Effective Amoun</SCRTEXT_M>
+    <SCRTEXT_L>Feb Effective Amount</SCRTEXT_L>
     <DTELMASTER>E</DTELMASTER>
     <REFKIND>D</REFKIND>
     <ABAP_LANGUAGE_VERSION>5</ABAP_LANGUAGE_VERSION>
@@ -25,11 +25,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Importo Effettivo 02</DDTEXT>
-     <REPTEXT>Importo Ef</REPTEXT>
-     <SCRTEXT_S>Importo Ef</SCRTEXT_S>
-     <SCRTEXT_M>Importo Effetti</SCRTEXT_M>
-     <SCRTEXT_L>Importo Effettivo 02</SCRTEXT_L>
+     <DDTEXT>Importo effettivo febbraio</DDTEXT>
+     <REPTEXT>Importo effettivo febbraio</REPTEXT>
+     <SCRTEXT_S>Eff. Feb</SCRTEXT_S>
+     <SCRTEXT_M>Imp. effettivo Feb</SCRTEXT_M>
+     <SCRTEXT_L>Importo effettivo febbraio</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>

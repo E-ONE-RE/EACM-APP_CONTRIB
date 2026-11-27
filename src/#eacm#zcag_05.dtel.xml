@@ -6,15 +6,15 @@
     <ROLLNAME>/EACM/ZCAG_05</ROLLNAME>
     <DDLANGUAGE>E</DDLANGUAGE>
     <DOMNAME>/EACM/KOEIN</DOMNAME>
-    <HEADLEN>14</HEADLEN>
+    <HEADLEN>55</HEADLEN>
     <SCRLEN1>10</SCRLEN1>
-    <SCRLEN2>14</SCRLEN2>
-    <SCRLEN3>14</SCRLEN3>
+    <SCRLEN2>20</SCRLEN2>
+    <SCRLEN3>40</SCRLEN3>
     <DDTEXT>Agent Share 05</DDTEXT>
-    <REPTEXT>Agent Shar</REPTEXT>
-    <SCRTEXT_S>Agent Shar</SCRTEXT_S>
-    <SCRTEXT_M>Agent Share 05</SCRTEXT_M>
-    <SCRTEXT_L>Agent Share 05</SCRTEXT_L>
+    <REPTEXT>Agent Sh05</REPTEXT>
+    <SCRTEXT_S>Agent Sh05</SCRTEXT_S>
+    <SCRTEXT_M>May Agent Share</SCRTEXT_M>
+    <SCRTEXT_L>May Agent Share</SCRTEXT_L>
     <DTELMASTER>E</DTELMASTER>
     <REFKIND>D</REFKIND>
     <ABAP_LANGUAGE_VERSION>5</ABAP_LANGUAGE_VERSION>
@@ -25,11 +25,11 @@
    <DD04_TEXTS>
     <item>
      <DDLANGUAGE>I</DDLANGUAGE>
-     <DDTEXT>Quota Agente 05</DDTEXT>
-     <REPTEXT>Quota Agen</REPTEXT>
-     <SCRTEXT_S>Quota Agen</SCRTEXT_S>
-     <SCRTEXT_M>Quota Agente 05</SCRTEXT_M>
-     <SCRTEXT_L>Quota Agente 05</SCRTEXT_L>
+     <DDTEXT>Quota agente maggio</DDTEXT>
+     <REPTEXT>Quota agente maggio</REPTEXT>
+     <SCRTEXT_S>Q.ag. Mag</SCRTEXT_S>
+     <SCRTEXT_M>Quota ag. Mag</SCRTEXT_M>
+     <SCRTEXT_L>Quota agente maggio</SCRTEXT_L>
     </item>
    </DD04_TEXTS>
   </asx:values>
